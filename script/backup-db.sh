@@ -18,9 +18,11 @@
 
 set -uo pipefail
 
-SRC="${OPENSHELF_DB:-/home/pkcs12/projects/openshelf/data/db/openshelf.sqlite}"
+# production 於 dockerlab CT 105 由 root crontab 每日 20:30 UTC（04:30 Asia/Taipei）執行，
+# OPENSHELF_DB=/opt/openshelf/data/db/openshelf.sqlite；備份落 NAS static 區與書檔同格。
+SRC="${OPENSHELF_DB:-/opt/openshelf/data/db/openshelf.sqlite}"
 JOBS_SRC="$(dirname "$SRC")/download_jobs.json"
-DEST_DIR="${OPENSHELF_BACKUP_DIR:-/nas/openshelf/db-backup}"
+DEST_DIR="${OPENSHELF_BACKUP_DIR:-/mnt/static/openshelf/db-backup}"
 KEEP_DAYS="${OPENSHELF_BACKUP_KEEP_DAYS:-14}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 DEST="$DEST_DIR/openshelf-$STAMP.sqlite"
@@ -60,7 +62,8 @@ SRC_ROWS="$(sqlite3 "$SRC" 'SELECT COUNT(*) FROM work;')"
 
 # --- 下載佇列狀態（與 DB 同目錄，遺失會失去佇列）---
 if [ -r "$JOBS_SRC" ]; then
-  cp -p "$JOBS_SRC" "$JOBS_DEST"
+  # --preserve=timestamps 而非 -p：NAS 匯出 all_squash，保留 owner 會讓 cp 回傳 1（檔案其實已寫入）
+  cp --preserve=timestamps "$JOBS_SRC" "$JOBS_DEST"
   JOBS_RC=$?
   [ "$JOBS_RC" -eq 0 ] || log "WARNING: download_jobs.json copy failed rc=$JOBS_RC"
 else
