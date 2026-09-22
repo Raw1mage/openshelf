@@ -2,6 +2,11 @@
 
 const getBasePath = () => {
   const path = window.location.pathname;
+  // 遷移到 dockerlab 後對外前綴為 /openshelf；/libgen 保留向下相容。
+  // gateway 不 strip prefix，故前端須用當前 URL 前綴組 API URL。
+  if (path.startsWith("/openshelf")) {
+    return "/openshelf";
+  }
   if (path.startsWith("/libgen")) {
     return "/libgen";
   }

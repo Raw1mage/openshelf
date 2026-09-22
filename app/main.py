@@ -74,16 +74,31 @@ libgen_router.include_router(category_router)
 libgen_router.include_router(settings_router)
 app.include_router(libgen_router)
 
-# 掛載前端靜態目錄（支援 /static 與 /libgen/static 雙重掛載）
+# 第三重掛載 /openshelf：遷移到 dockerlab 後對外網址前綴改為 /openshelf。
+# opencode gateway 保留 matched prefix（不 strip），故 app 必須顯式支援
+# /openshelf/... 路由，否則 gateway 轉來的請求會 404。/libgen 保留向下
+# 相容（舊書籤與既有 gateway route 不斷）。
+openshelf_router = APIRouter(prefix="/openshelf")
+openshelf_router.include_router(api_router)
+openshelf_router.include_router(crawler_router)
+openshelf_router.include_router(collection_router)
+openshelf_router.include_router(category_router)
+openshelf_router.include_router(settings_router)
+app.include_router(openshelf_router)
+
+# 掛載前端靜態目錄（支援 /static 與 /libgen/static 與 /openshelf/static 三重掛載）
 static_dir = Path(__file__).parent / "static"
 static_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 app.mount("/libgen/static", StaticFiles(directory=str(static_dir)), name="libgen_static")
+app.mount("/openshelf/static", StaticFiles(directory=str(static_dir)), name="openshelf_static")
 
 
 @app.get("/", include_in_schema=False)
 @app.get("/libgen", include_in_schema=False)
 @app.get("/libgen/", include_in_schema=False)
+@app.get("/openshelf", include_in_schema=False)
+@app.get("/openshelf/", include_in_schema=False)
 def serve_home():
     """首頁（Libgen 繁體中文搜尋介面）。"""
     index_file = static_dir / "index.html"
@@ -95,6 +110,8 @@ def serve_home():
 @app.get("/reader", include_in_schema=False)
 @app.get("/libgen/reader", include_in_schema=False)
 @app.get("/libgen/reader/", include_in_schema=False)
+@app.get("/openshelf/reader", include_in_schema=False)
+@app.get("/openshelf/reader/", include_in_schema=False)
 def serve_reader():
     """內嵌 PDF.js / EPUB.js 閱讀器介面。"""
     reader_file = static_dir / "reader.html"
