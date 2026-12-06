@@ -10,7 +10,8 @@
     "app.mcp.stdio_bridge"
   ],
   "env": {
-    "OPENSHELF_API_URL": "https://cms.thesmart.cc/openshelf"
+    "OPENSHELF_API_URL": "https://cms.thesmart.cc/openshelf",
+    "PYTHONPATH": "/home/pkcs12/projects/openshelf"
   },
   "auth": {
     "type": "none"
