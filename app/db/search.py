@@ -123,6 +123,43 @@ def _build_snippet_map(conn, work_ids: List[str], terms: List[str]) -> dict:
     return out
 
 
+def _short_ascii_word_patterns(terms: List[str]) -> List[re.Pattern]:
+    """Build word-boundary patterns for short ASCII tokens (len <= 4).
+
+    Trigram FTS5 indexes 3-char substrings without word boundaries, so short
+    acronyms like `LLM` or `SQL` match unrelated body words (`Stallman`,
+    `installments`). CJK terms are excluded so CJK substring search stays intact.
+    """
+    patterns: List[re.Pattern] = []
+    for term in terms:
+        if term.isascii() and len(term) <= 4:
+            patterns.append(
+                re.compile(
+                    r"(?<![0-9A-Za-z_])" + re.escape(term) + r"(?![0-9A-Za-z_])",
+                    re.IGNORECASE,
+                )
+            )
+    return patterns
+
+
+def _row_passes_short_ascii_gate(
+    title: Optional[str],
+    authors: Optional[str],
+    content: Optional[str],
+    patterns: List[re.Pattern],
+) -> bool:
+    """Return True iff every short ASCII term matches as a standalone word."""
+    title_text = title or ""
+    authors_text = authors or ""
+    content_text = content or ""
+    for pat in patterns:
+        if pat.search(title_text) or pat.search(authors_text):
+            continue
+        if not pat.search(content_text):
+            return False
+    return True
+
+
 class SearchEngine:
     """提供基於 SQLite FTS5 Trigram 與結構化欄位的複合搜尋引擎。"""
 
@@ -143,21 +180,25 @@ class SearchEngine:
         offset = (page - 1) * page_size
         cleaned_query = query.strip()
 
-        params = []
+        params: List = []
         where_clauses = ["w.merged_into IS NULL"]
 
         # 把使用者輸入轉成 FTS5 安全運算式。fts_expr 為 None 代表輸入不含
         # 任何可查詢的詞（例如只打了 `*`），此時必須回 0 筆而不是不加條件。
         fts_expr = build_fts_query(cleaned_query) if cleaned_query else None
+        terms = extract_query_terms(cleaned_query) if fts_expr else []
+        short_patterns = _short_ascii_word_patterns(terms)
 
+        fts_join = ""
         if cleaned_query:
             if fts_expr is None:
                 # 有輸入但無可查詢的詞 -> 明確回 0 筆，
                 # 不可省略條件（省略會退化成回傳全庫）。
                 where_clauses.append("1 = 0")
             else:
-                # 使用 FTS5 全文比對（逐詞 phrase，以 AND 相接）
-                where_clauses.append("w.work_id IN (SELECT work_id FROM work_fts WHERE work_fts MATCH ?)")
+                # 使用 FTS5 全文比對（逐詞 phrase，以 AND 相接）並 JOIN 供 BM25 排序
+                fts_join = "JOIN work_fts wf ON w.work_id = wf.work_id"
+                where_clauses.append("wf.work_fts MATCH ?")
                 params.append(fts_expr)
 
         if format_filter and format_filter != "all":
@@ -180,10 +221,33 @@ class SearchEngine:
 
         where_sql = " AND ".join(where_clauses)
 
-        # 計算總數
-        count_sql = f"SELECT COUNT(*) as total FROM work w WHERE {where_sql}"
+        order_params: List = []
+        if fts_expr and terms:
+            all_title_cond = " AND ".join("instr(lower(w.title), lower(?)) > 0" for _ in terms)
+            any_meta_cond = " OR ".join(
+                "(instr(lower(w.title), lower(?)) > 0 OR instr(lower(COALESCE(w.authors_display, '')), lower(?)) > 0)"
+                for _ in terms
+            )
+            order_params.extend(terms)
+            for t in terms:
+                order_params.extend([t, t])
+            match_tier_expr = (
+                f"CASE WHEN ({all_title_cond}) THEN 0 "
+                f"WHEN ({any_meta_cond}) THEN 1 ELSE 2 END"
+            )
+            order_sql = (
+                f"{match_tier_expr} ASC, "
+                "bm25(work_fts, 0.0, 10.0, 5.0, 1.0) ASC, "
+                "w.availability_tier ASC, w.publication_year DESC, w.created_at DESC"
+            )
+        else:
+            order_sql = "w.availability_tier ASC, w.publication_year DESC, w.created_at DESC"
 
-        # 查詢列表（關聯首個實體檔案之 format/size/md5/progress）
+        content_col = ", wf.content AS fts_content" if short_patterns else ""
+        limit_sql = "" if short_patterns else "LIMIT ? OFFSET ?"
+
+        count_sql = f"SELECT COUNT(*) as total FROM work w {fts_join} WHERE {where_sql}"
+
         select_sql = f"""
             SELECT 
                 w.work_id,
@@ -196,22 +260,32 @@ class SearchEngine:
                 f.size_bytes as size_bytes,
                 f.md5 as md5,
                 r.progress_ratio as progress_ratio
+                {content_col}
             FROM work w
+            {fts_join}
             LEFT JOIN manifestation m ON w.work_id = m.work_id AND m.origin = 'local'
             LEFT JOIN file_object f ON m.manifestation_id = f.manifestation_id AND f.role = 'original'
             LEFT JOIN reading_state r ON w.work_id = r.work_id
             WHERE {where_sql}
-            ORDER BY w.availability_tier ASC, w.publication_year DESC, w.created_at DESC
-            LIMIT ? OFFSET ?
+            ORDER BY {order_sql}
+            {limit_sql}
         """
 
         with self.engine.session() as conn:
-            # 統計總筆數
-            total = conn.execute(count_sql, params).fetchone()["total"]
-
-            # 執行分頁查詢
-            query_params = params + [page_size, offset]
-            rows = conn.execute(select_sql, query_params).fetchall()
+            if short_patterns:
+                all_rows = conn.execute(select_sql, order_params + params).fetchall()
+                filtered_rows = [
+                    row for row in all_rows
+                    if _row_passes_short_ascii_gate(
+                        row["title"], row["authors_display"], row["fts_content"], short_patterns
+                    )
+                ]
+                total = len(filtered_rows)
+                rows = filtered_rows[offset : offset + page_size]
+            else:
+                total = conn.execute(count_sql, params).fetchone()["total"]
+                query_params = order_params + params + [page_size, offset]
+                rows = conn.execute(select_sql, query_params).fetchall()
 
             # snippet 在分頁**之後**另外取，只對本頁的 work_id。
             # 舊實作把它寫成 SELECT 列中的相關子查詢，於是每一列都要重跑一次
@@ -220,7 +294,7 @@ class SearchEngine:
             snippets = _build_snippet_map(
                 conn,
                 [row["work_id"] for row in rows],
-                extract_query_terms(cleaned_query) if fts_expr else [],
+                terms,
             )
 
             items = []

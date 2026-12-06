@@ -87,6 +87,16 @@ function initEventListeners() {
     });
   }
 
+  // 去重切換開關（不重打後端 API，即時切換分組／展開檢視）
+  const dedupeToggle = document.getElementById("dedupeToggle");
+  if (dedupeToggle) {
+    dedupeToggle.addEventListener("change", (e) => {
+      if (typeof setDedupeEnabled === "function") {
+        setDedupeEnabled(Boolean(e.target.checked));
+      }
+    });
+  }
+
   // 篩選按鈕群
   document.querySelectorAll(".filter-chip").forEach(chip => {
     chip.addEventListener("click", (e) => {

@@ -6,6 +6,15 @@
 // 不得共用同一個輸出——這正是舊版整頁 spinner + 空 catch 的病灶。
 let searchRequestId = 0;
 let activeSearch = null;
+let dedupeEnabled = true;
+
+function setDedupeEnabled(enabled) {
+  dedupeEnabled = Boolean(enabled);
+  if (activeSearch && currentResults.length > 0) {
+    applySortAndRender();
+    updateSearchStatusLine(activeSearch);
+  }
+}
 
 // 競態守門：使用者連打搜尋時，舊請求的回應一律不得寫入畫面。
 function isStaleSearch(state) {
@@ -42,7 +51,7 @@ async function handleSearch() {
     page: currentPage,
     filters: { format: currentFilters.format, language: currentFilters.language },
     local: { status: "pending", items: [], error: null },
-    remote: { status: "pending", items: [], error: null },
+    remote: { status: "pending", items: [], error: null, isTimeout: false },
     filteredRemote: [],
     localPainted: false
   };
@@ -88,14 +97,25 @@ async function runLocalSearch(state) {
 async function runRemoteSearch(state) {
   try {
     const res = await fetch(`${BASE_PATH}/api/crawler/search?q=${encodeURIComponent(state.query)}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errData = await res.json();
+        if (errData && errData.detail) errMsg = `HTTP ${res.status}: ${errData.detail}`;
+      } catch (_) {}
+      const err = new Error(errMsg);
+      err.httpStatus = res.status;
+      throw err;
+    }
     const data = await res.json();
     if (isStaleSearch(state)) return;
     state.remote.items = data.items || [];
     state.remote.status = "done";
+    state.remote.isTimeout = false;
   } catch (e) {
     if (isStaleSearch(state)) return;
     state.remote.status = "error";
+    state.remote.isTimeout = Boolean(e && e.httpStatus === 504);
     state.remote.error = (e && e.message) ? e.message : String(e);
     state.remote.items = [];
   }
@@ -152,12 +172,11 @@ function renderSearchProgress(state, phase) {
       updateSearchStatusLine(state);
       return;
     }
-    if (currentSort === "relevance" && state.filteredRemote.length > 0) {
-      // relevance 排序＝本地優先、其餘維持原序，故「追加」與全量重排結果等價，
-      // 但不會把使用者正在看／已勾選／已展開的本地卡片抽掉重畫。
+    if (currentSort === "relevance" && !dedupeEnabled && state.filteredRemote.length > 0) {
+      // 未開啟去重且 relevance 排序時可直接追加，不重畫既有本地卡片
       appendRemoteCards(state);
     } else {
-      // 其他排序需與本地項目交錯，無法單純追加，只能重排整批
+      // 開啟去重或非 relevance 排序時需跨本地與公網重算聚類／排序
       paintSearchList(state);
     }
   }
@@ -206,7 +225,8 @@ function updateSearchStatusLine(state) {
   if (state.remote.status === "pending") {
     parts.push(`<span data-remote-state="pending" style="color: var(--text-muted);">🌐 公網鏡像檢索中<span class="dot-ellipsis">…</span></span>`);
   } else if (state.remote.status === "error") {
-    parts.push(`<span data-remote-state="error" style="color: var(--danger, #f87171);">⚠️ 公網鏡像檢索失敗（${escapeHtmlText(state.remote.error || "未知錯誤")}）</span>`);
+    const errLabel = state.remote.isTimeout ? "公網鏡像檢索逾時" : "公網鏡像檢索失敗";
+    parts.push(`<span data-remote-state="error" style="color: var(--danger, #f87171);">⚠️ ${errLabel}（${escapeHtmlText(state.remote.error || "未知錯誤")}）</span>`);
   } else {
     parts.push(`<span data-remote-state="done">🌐 公網可收書 ${remoteCount} 本</span>`);
   }
@@ -251,6 +271,13 @@ function buildEmptyOrWaitingHtml(state) {
   `;
 }
 
+function renderSingleBookCard(item) {
+  if (item.availability_tier === 0 || (item.work_id && !item.work_id.startsWith("libgen_"))) {
+    return renderLocalBookCard(item);
+  }
+  return renderLiveBookCard(item);
+}
+
 function applySortAndRender() {
   const bookList = document.getElementById("bookList");
   if (!currentResults || currentResults.length === 0) return;
@@ -284,13 +311,15 @@ function applySortAndRender() {
     }
   });
 
-  bookList.innerHTML = sortedItems.map(item => {
-    if (item.availability_tier === 0 || (item.work_id && !item.work_id.startsWith("libgen_"))) {
-      return renderLocalBookCard(item);
-    } else {
-      return renderLiveBookCard(item);
+  if (dedupeEnabled && typeof groupAndRankSearchResults === "function" && typeof renderGroupedSearchCard === "function") {
+    const groups = groupAndRankSearchResults(sortedItems);
+    bookList.innerHTML = groups.map(g => renderGroupedSearchCard(g, renderSingleBookCard)).join("");
+    if (typeof bindEditionGroupEvents === "function") {
+      bindEditionGroupEvents(bookList);
     }
-  }).join("");
+  } else {
+    bookList.innerHTML = sortedItems.map(renderSingleBookCard).join("");
+  }
 
   bindCheckboxEvents();
   restoreSelectionState();

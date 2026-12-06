@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException, Query, Depends
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from app.crawler.libgen_live import LibgenCrawler
+from app.crawler.libgen_live import LibgenCrawler, LibgenTimeoutError, LibgenUpstreamError
 from app.crawler.download_worker import DownloadWorker
 from app.db.dao import CatalogDAO
 
@@ -61,7 +61,12 @@ async def live_search(
     worker: DownloadWorker = Depends(get_worker)
 ):
     """即時檢索公網 Libgen 書庫並標註本地落地與佇列中狀態。"""
-    raw_results = await crawler.search(q)
+    try:
+        raw_results = await crawler.search(q)
+    except LibgenTimeoutError as exc:
+        raise HTTPException(status_code=504, detail=f"公網鏡像檢索逾時: {exc}")
+    except (LibgenUpstreamError, RuntimeError) as exc:
+        raise HTTPException(status_code=502, detail=f"公網鏡像檢索失敗: {exc}")
 
     # 標註工作含同步 SQLite I/O。本路由是 async def，直接跑在事件迴圈執行緒上，
     # 因此整段丟進 threadpool——否則爬蟲期間會卡住整個 process 的所有請求，

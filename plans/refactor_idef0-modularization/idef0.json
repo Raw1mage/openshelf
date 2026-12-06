@@ -591,7 +591,7 @@
                   },
                   {
                     "name": "SearchEngine",
-                    "line": 126
+                    "line": 163
                   }
                 ]
               }
@@ -993,11 +993,11 @@
                 "key_symbols": [
                   {
                     "name": "make_work_id",
-                    "line": 12
+                    "line": 20
                   },
                   {
                     "name": "LibgenCrawler",
-                    "line": 23
+                    "line": 31
                   }
                 ]
               }
@@ -1739,25 +1739,35 @@
                       "key_symbols": [
                         {
                           "name": "handleSearch",
-                          "line": 15
+                          "line": 24
                         },
                         {
                           "name": "applySortAndRender",
-                          "line": 254
+                          "line": 281
                         },
                         {
                           "name": "openDetail",
-                          "line": 638
+                          "line": 667
                         },
                         {
                           "name": "previewLiveDetail",
-                          "line": 674
+                          "line": 703
                         },
                         {
                           "name": "viewPureText",
-                          "line": 707
+                          "line": 736
                         }
                       ]
+                    },
+                    {
+                      "path": "app/static/js/app/search_dedupe.js",
+                      "responsibility": "Mechanical search-result deduplication, edition clustering, quality scoring, and expandable group rendering",
+                      "exports": [
+                        "groupAndRankSearchResults",
+                        "renderGroupedSearchCard",
+                        "bindEditionGroupEvents"
+                      ],
+                      "key_symbols": []
                     }
                   ]
                 },

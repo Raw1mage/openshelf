@@ -16,7 +16,7 @@ _語言：[zh-hant](./) · **en**_
 
 ## Status
 
-**Verified** · 8 history entries · last advance 2026-12-06 (mode `promote` from implementing)
+**Verified** · 10 history entries · last advance 2026-12-06 (mode `sync` from (initial))
 
 ## Source artifacts
 
@@ -36,11 +36,11 @@ _語言：[zh-hant](./) · **en**_
 
 ## Recent activity
 
+- 2026-12-06: `sync` (initial) → undefined — post-task sync, clean
+- 2026-12-06: `sync` (initial) → undefined — drift detected: app/static/js/app/bookstall.js, app/static/js/app/collections.js, app/static/js/app/queue.js, app/static/js/app/search.js, app/static/js/app/settings_mirrors.js, app/static/js/reader/controls.js, app/static/js/reader/engines.js
 - 2026-12-06: `promote` implementing → verified — All IDEF0 modularization checks, runtime smoke, full pytest, and delta ledger verified
 - 2026-12-06: `sync` (initial) → undefined — post-task sync, clean
 - 2026-12-06: `sync` (initial) → undefined — post-task sync, clean
-- 2026-12-06: `promote` planned → implementing — Monoliths decomposed into facades and leaves
-- 2026-12-06: `promote` designed → planned — Implementation plan and test vectors defined
 
 ## Code map
 
@@ -61,7 +61,7 @@ _語言：[zh-hant](./) · **en**_
 | A223 | Category Tree & Classification DAO | leaf | `app/db/dao_categories.py` | CatalogCategoriesMixin implementing category tree rollups, classification persistence, and category work queries | `CatalogCategoriesMixin` | `CatalogCategoriesMixin:L11` |
 | A224 | Migrations, Seeding & Mirror Settings DAO | leaf | `app/db/dao_settings.py` | CatalogSettingsMixin, DEFAULT_LIBGEN_MIRRORS, KNOWN_DEAD_MIRROR_HOSTS, and is_known_dead_mirror | `CatalogSettingsMixin`, `DEFAULT_LIBGEN_MIRRORS`, `KNOWN_DEAD_MIRROR_HOSTS`, `is_known_dead_mirror` | `DEFAULT_LIBGEN_MIRRORS:L10`, `KNOWN_DEAD_MIRROR_HOSTS:L108`, `is_known_dead_mirror:L116`, `CatalogSettingsMixin:L123` |
 | A23 | Default Category Taxonomy Tree | leaf | `app/db/categories.py` | Static DEFAULT_CATEGORY_TREE hierarchy definitions | `DEFAULT_CATEGORY_TREE` | `DEFAULT_CATEGORY_TREE:L3` |
-| A24 | FTS5 Local Full-Text Search Engine | leaf | `app/db/search.py` | FTS5 query normalization, BM25 ranking, and text snippet builder | `SearchEngine`, `build_fts_query`, `extract_query_terms` | `build_fts_query:L18`, `extract_query_terms:L50`, `SearchEngine:L126` |
+| A24 | FTS5 Local Full-Text Search Engine | leaf | `app/db/search.py` | FTS5 query normalization, BM25 ranking, and text snippet builder | `SearchEngine`, `build_fts_query`, `extract_query_terms` | `build_fts_query:L18`, `extract_query_terms:L50`, `SearchEngine:L163` |
 | A25 | Remote Catalog Persistence Cache | leaf | `app/db/remote_catalog.py` | RemoteCatalogDAO for persistent remote catalog items, refreshes, and enrichment | `RemoteCatalogDAO` | `RemoteCatalogDAO:L10` |
 | A26 | Catalog Pydantic Domain Models | leaf | `app/models/catalog.py` | Pydantic DTOs and source license helpers for catalog domain entities | `WorkCreate`, `WorkDetailRead`, `SearchResultItem`, `CollectionCreate`, `CategoryTreeNode` | `WorkCreate:L107`, `WorkDetailRead:L119`, `SearchResultItem:L125`, `CollectionCreate:L182`, `CategoryTreeNode:L230` |
 | A3 | Smart Book Classification | facade | `app/classification/__init__.py` | Smart book classification package exports | `ClassificationService`, `ClassificationOutcome`, `ClassificationState`, `ClassificationSource` |  |
@@ -71,7 +71,7 @@ _語言：[zh-hant](./) · **en**_
 | A34 | Deterministic Keyword Rule Classifier | leaf | `app/classification/rules.py` | Boundary-safe keyword rule matcher and RuleClassifier | `RuleClassifier`, `match_rule_categories`, `rule_candidate_ids` | `match_rule_categories:L131`, `RuleClassifier:L152`, `rule_candidate_ids:L180` |
 | A35 | OpenAI-Compatible LLM Classifier | leaf | `app/classification/llm.py` | ClassifierConfig, prompt builder, strict JSON validator, and LLMClassifier | `ClassifierConfig`, `ClassificationRejected`, `LLMClassifier`, `parse_and_validate` | `ClassifierConfig:L53`, `ClassificationRejected:L117`, `parse_and_validate:L154`, `LLMClassifier:L252` |
 | A4 | Remote Source Crawling & Download Execution | facade | `app/crawler/__init__.py` | Crawler package exports |  |  |
-| A41 | Libgen Live Search & HTML Parsers | leaf | `app/crawler/libgen_live.py` | LibgenCrawler live search, query expansion, torrent/year parsing, and HTML table parsers | `LibgenCrawler`, `make_work_id` | `make_work_id:L12`, `LibgenCrawler:L23` |
+| A41 | Libgen Live Search & HTML Parsers | leaf | `app/crawler/libgen_live.py` | LibgenCrawler live search, query expansion, torrent/year parsing, and HTML table parsers | `LibgenCrawler`, `make_work_id` | `make_work_id:L20`, `LibgenCrawler:L31` |
 | A421 | Mirror Download URL Resolver | leaf | `app/crawler/mirror_resolver.py` | MirrorResolver direct download URL extraction | `MirrorResolver` | `MirrorResolver:L9` |
 | A422 | Mirror Health & BR Dispatch Validator | leaf | `app/crawler/validator.py` | MirrorValidator health probes and BR dispatch diagnostics | `MirrorValidator`, `BRDispatchTargetMissing` | `BRDispatchTargetMissing:L18`, `MirrorValidator:L26` |
 | A43 | Download Worker & Queue Lifecycle | facade | `app/crawler/download_worker.py` | DownloadJob entity, dedicated file I/O limiter, and DownloadWorker facade | `DownloadWorker`, `DownloadJob`, `_FILE_IO_LIMITER`, `_run_file_io` | `DownloadWorker:L26` |
@@ -91,7 +91,8 @@ _語言：[zh-hant](./) · **en**_
 | A55 | MOBI/AZW3 Text & TOC Extractor | leaf | `app/pipeline/mobi_extractor.py` | MobiExtractor MOBI/AZW3 unpacker and text extractor | `MobiExtractor` | `MobiExtractor:L8` |
 | A56 | Tesseract OCR Fallback Worker | leaf | `app/pipeline/ocr_worker.py` | OCRWorker scanned-PDF Tesseract text extraction | `OCRWorker` | `OCRWorker:L6` |
 | A61 | Main Search, Queue, Settings & Bookstall SPA | facade | `app/static/js/app.js` | SPA facade: BASE_PATH, shared state, modal manager, escape helpers, and DOMContentLoaded listener wiring | `getBasePath`, `BASE_PATH`, `closeAllModals`, `toggleModal`, `escapeHtmlText`, `escapeJsArg`, `initEventListeners` | `getBasePath:L3`, `BASE_PATH:L17`, `closeAllModals:L32`, `toggleModal:L41`, `escapeHtmlText:L206` |
-| A611 | Progressive Search, Card Rendering & Detail Preview | leaf | `app/static/js/app/search.js` | Progressive search orchestrator, local/live card renderers, selection bar, detail preview, and card dropdowns | `handleSearch`, `applySortAndRender`, `openDetail`, `previewLiveDetail`, `viewPureText` | `handleSearch:L15`, `applySortAndRender:L254`, `openDetail:L638`, `previewLiveDetail:L674`, `viewPureText:L707` |
+| A611 | Progressive Search, Card Rendering & Detail Preview | leaf | `app/static/js/app/search.js` | Progressive search orchestrator, local/live card renderers, selection bar, detail preview, and card dropdowns | `handleSearch`, `applySortAndRender`, `openDetail`, `previewLiveDetail`, `viewPureText` | `handleSearch:L24`, `applySortAndRender:L281`, `openDetail:L667`, `previewLiveDetail:L703`, `viewPureText:L736` |
+| A611 | Progressive Search, Card Rendering & Detail Preview | leaf | `app/static/js/app/search_dedupe.js` | Mechanical search-result deduplication, edition clustering, quality scoring, and expandable group rendering | `groupAndRankSearchResults`, `renderGroupedSearchCard`, `bindEditionGroupEvents` |  |
 | A612 | Download Queue Monitor, Drag/Resize & Job Actions | leaf | `app/static/js/app/queue.js` | Download triggers, queue polling/rendering, job lifecycle actions, drag/resize, and queue collection assignment | `triggerSingleDownload`, `triggerBatchDownload`, `refreshQueueModal`, `startQueuePolling`, `openQueueCollection` | `triggerSingleDownload:L136`, `triggerBatchDownload:L180`, `refreshQueueModal:L233`, `startQueuePolling:L394`, `openQueueCollection:L564` |
 | A613 | Mirror Settings, Extension Bridge, BR Notice & Local Sync | leaf | `app/static/js/app/settings_mirrors.js` | Extension bridge, settings modal, mirror CRUD/validation, BR notice modal, and local disk directory sync | `initSettingsModal`, `loadLibgenMirrorsSettings`, `renderLibgenMirrorsList`, `loadDispatchedIssuesNotice`, `autoSyncBookToLocalDisk` | `initSettingsModal:L115`, `loadLibgenMirrorsSettings:L136`, `renderLibgenMirrorsList:L152`, `loadDispatchedIssuesNotice:L508`, `autoSyncBookToLocalDisk:L599` |
 | A614 | Personal Collections, Portable Bookmarks & Quick Popover | leaf | `app/static/js/app/collections.js` | Collections modal, Netscape HTML/JSON bookmark portability, and quick collection popover | `openCollectionsModal`, `loadCollectionsList`, `exportCollectionsAsNetscapeHtml`, `handleImportBookmarkFile`, `openQuickCollection` | `openCollectionsModal:L55`, `loadCollectionsList:L66`, `exportCollectionsAsNetscapeHtml:L431`, `handleImportBookmarkFile:L541`, `openQuickCollection:L660` |
@@ -103,4 +104,4 @@ _語言：[zh-hant](./) · **en**_
 
 Source of truth: [`idef0.json`](./idef0.json) `modules[]` / `codeMap`.
 
-<!-- AUTO-GENERATED by plan-builder MCP plan_sync · 2026-12-06T14:24:18Z · do not edit this file. -->
+<!-- AUTO-GENERATED by plan-builder MCP plan_sync · 2026-12-06T14:59:53Z · do not edit this file. -->

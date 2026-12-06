@@ -61,7 +61,11 @@
         <input type="checkbox" id="selectAllCheckbox" style="display: none; cursor: pointer; width: 16px; height: 16px;">
         <span id="totalCount"></span>
       </div>
-      <div style="display: flex; align-items: center; gap: 0.4rem;">
+      <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+        <label class="dedupe-toggle-label" title="自動合併重複版本並推薦最佳版本">
+          <input type="checkbox" id="dedupeToggle" checked>
+          <span>去重</span>
+        </label>
         <label for="sortSelect" style="font-size: 0.85rem; color: var(--text-muted);">排序：</label>
         <select id="sortSelect" class="sort-select">
           <option value="relevance">依關聯度與落地狀態</option>
@@ -389,7 +393,8 @@
 
   <script src="static/js/modal-dialog.js"></script>
   <script src="static/js/app.js?v=20261206_v14"></script>
-  <script src="static/js/app/search.js?v=20261206_v14"></script>
+  <script src="static/js/app/search_dedupe.js?v=20261206_v15"></script>
+  <script src="static/js/app/search.js?v=20261206_v15"></script>
   <script src="static/js/app/queue.js?v=20261206_v14"></script>
   <script src="static/js/app/settings_mirrors.js?v=20261206_v14"></script>
   <script src="static/js/app/collections.js?v=20261206_v14"></script>

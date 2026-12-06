@@ -9,6 +9,14 @@ from bs4 import BeautifulSoup
 log = logging.getLogger(__name__)
 
 
+class LibgenUpstreamError(RuntimeError):
+    """Raised when all upstream Libgen mirrors fail with non-timeout errors."""
+
+
+class LibgenTimeoutError(LibgenUpstreamError):
+    """Raised when upstream Libgen mirror queries fail due to timeout."""
+
+
 def make_work_id(source: str, source_native_id: str) -> str:
     """跨 provider 共用的 work_id 生成函式（DD-1/DD-2, task 1.4）。
 
@@ -221,25 +229,27 @@ class LibgenCrawler:
         return int(val)
 
     def generate_smart_queries(self, raw_query: str) -> List[str]:
-        """智慧引文拆解器：將複合書目引文（多作者、標題、出版商逗號串）分解為高命中率檢索候選詞。"""
+        """智慧引文拆解器：優先保留完整查詢詞，僅在 0 筆時降級為拆解候選詞。"""
         raw = raw_query.strip()
-        candidates = []
+        if not raw:
+            return []
+
+        # 完整 raw_query 永遠排在第一位，避免含冒號/破折號的新書名被提前截斷
+        candidates = [raw]
 
         # 1. 拆解逗號與分號
         if any(sep in raw for sep in (",", ";", "/")):
             parts = [p.strip() for p in re.split(r"[,;/]+", raw) if p.strip()]
             filtered_parts = [p for p in parts if p.lower() not in self.KNOWN_PUBLISHERS]
-            
-            # 若去除出版商後有乾淨短語，優先作為第一候選詞
+
             if filtered_parts:
                 clean_full = " ".join(filtered_parts)
                 candidates.append(clean_full)
 
             title_candidates = []
             author_candidates = []
-            
+
             for part in filtered_parts:
-                # 判斷是否像作者名（字數短、或包含逗號姓名結構）
                 words = part.split()
                 if len(words) <= 3 and not any(c.isdigit() for c in part):
                     author_candidates.append(part)
@@ -256,11 +266,7 @@ class LibgenCrawler:
         if sub_cleaned and sub_cleaned != raw and len(sub_cleaned) >= 4:
             candidates.append(sub_cleaned)
 
-        # 3. 原始字串保底
-        if raw not in candidates:
-            candidates.append(raw)
-
-        # 4. 去重但保留優先序
+        # 3. 去重但保留優先序
         seen = set()
         unique_candidates = []
         for c in candidates:
@@ -286,7 +292,7 @@ class LibgenCrawler:
         smart_candidates = self.generate_smart_queries(query)
         async with httpx.AsyncClient(
             headers={"User-Agent": self.USER_AGENT},
-            timeout=8.0,
+            timeout=15.0,
             follow_redirects=True,
         ) as client:
             for term in smart_candidates:
@@ -322,6 +328,7 @@ class LibgenCrawler:
         # 同步 SQLite 讀移出事件迴圈執行緒（BR-20260820_210000 A 節）。
         mirrors = await self._resolve_active_mirrors_async()
         failures = []
+        all_timeouts = True
         for mirror in mirrors:
             if "library.lol" in mirror:
                 continue
@@ -332,7 +339,12 @@ class LibgenCrawler:
                     f"&view=simple&phrase=1&column=def&page={page}"
                 )
             else:
-                search_url = f"{mirror}/index.php?req={encoded_query}&page={page}"
+                search_url = (
+                    f"{mirror}/index.php?req={encoded_query}"
+                    "&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=i"
+                    "&objects%5B%5D=f&objects%5B%5D=e"
+                    f"&order=year&ordermode=desc&page={page}"
+                )
 
             try:
                 resp = await client.get(search_url)
@@ -352,12 +364,19 @@ class LibgenCrawler:
                         "raw_row_count": raw_row_count,
                     }
                     return page_result if include_page_signal else page_result["items"]
+                all_timeouts = False
                 failures.append(f"{mirror}: HTTP {resp.status_code} or invalid search page")
+            except httpx.TimeoutException as exc:
+                failures.append(f"{mirror}: {type(exc).__name__}: {exc}")
             except Exception as exc:
+                all_timeouts = False
                 failures.append(f"{mirror}: {type(exc).__name__}: {exc}")
         if failures:
-            raise RuntimeError("Libgen search failed across all mirrors: " + "; ".join(failures))
-        raise RuntimeError("Libgen search failed: no supported mirror was attempted")
+            msg = "Libgen search failed across all mirrors: " + "; ".join(failures)
+            if all_timeouts:
+                raise LibgenTimeoutError(msg)
+            raise LibgenUpstreamError(msg)
+        raise LibgenUpstreamError("Libgen search failed: no supported mirror was attempted")
 
     @staticmethod
     def _count_raw_result_rows(html_content: str) -> int:
