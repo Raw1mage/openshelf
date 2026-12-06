@@ -1,0 +1,212 @@
+{
+  "diagram_title": "OpenShelf Dual-Mode MCP Architecture",
+  "node_reference": "A0",
+  "activities": [
+    {
+      "id": "A1",
+      "title": "MCP Server & Bridge Package",
+      "description": "Facade and modular leaves implementing Streamable HTTP MCP, stdio JSON-RPC bridge, deduplication, and 10 OpenShelf tools.",
+      "modules": [
+        {
+          "path": "app/mcp/__init__.py",
+          "responsibility": "MCP package facade exporting mcp_router, TOOL_DEFINITIONS, and dispatch_tool_call",
+          "facade": true,
+          "max_lines": 500,
+          "exports": ["mcp_router", "TOOL_DEFINITIONS", "dispatch_tool_call"]
+        }
+      ],
+      "decomposition": {
+        "diagram_title": "OpenShelf MCP Modules (A1)",
+        "node_reference": "A1",
+        "activities": [
+          {
+            "id": "A11",
+            "title": "Streamable HTTP JSON-RPC Router",
+            "description": "FastAPI /mcp router handling initialize, notifications/initialized, ping, tools/list, tools/call, and JSON-RPC 2.0 error envelopes.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/mcp/protocol.py",
+                "responsibility": "Streamable HTTP JSON-RPC 2.0 router, protocolVersion negotiation, and tool call dispatch",
+                "max_lines": 450,
+                "exports": ["router", "dispatch_jsonrpc", "dispatch_tool_call"]
+              }
+            ]
+          },
+          {
+            "id": "A12",
+            "title": "MCP Tool Schemas & Registry",
+            "description": "Declarative JSON Schemas and metadata for all 10 OpenShelf MCP tools.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/mcp/tools_schema.py",
+                "responsibility": "Offline-capable 10-tool JSON Schema definitions and tool metadata",
+                "max_lines": 450,
+                "exports": ["TOOL_DEFINITIONS", "TOOL_NAMES", "get_tool_definition"]
+              }
+            ]
+          },
+          {
+            "id": "A13",
+            "title": "Mechanical Edition Deduplication",
+            "description": "Python mirror of search_dedupe.js clustering same-work editions with volume guards and quality ranking.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/mcp/dedupe.py",
+                "responsibility": "Mechanical edition clustering, volume-tag guard, and quality recommendation scoring",
+                "max_lines": 450,
+                "exports": ["group_and_rank_search_results", "are_same_book", "score_book_edition"]
+              }
+            ]
+          },
+          {
+            "id": "A14",
+            "title": "Search & Reading Tool Handlers",
+            "description": "Handlers for search_books, get_book_detail, list_library, read_book_content, and search_in_book.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/mcp/handlers_search.py",
+                "responsibility": "Read/search MCP tool handlers with explicit remote_status codomain",
+                "max_lines": 450,
+                "exports": ["tool_search_books", "tool_get_book_detail", "tool_list_library", "tool_read_book_content", "tool_search_in_book"]
+              }
+            ]
+          },
+          {
+            "id": "A15",
+            "title": "Download, Export & Collection Handlers",
+            "description": "Handlers for download_book, get_download_status, export_book_file, list_collections, and manage_collection.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/mcp/handlers_actions.py",
+                "responsibility": "Download queue, safe file export metadata, and collection CRUD MCP tool handlers",
+                "max_lines": 450,
+                "exports": ["tool_download_book", "tool_get_download_status", "tool_export_book_file", "tool_list_collections", "tool_manage_collection"]
+              }
+            ]
+          },
+          {
+            "id": "A16",
+            "title": "Stdio JSON-RPC Bridge",
+            "description": "Offline-capable stdio MCP bridge proxying tools/call to OPENSHELF_API_URL and saving exported book files safely.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/mcp/stdio_bridge.py",
+                "responsibility": "Stdio JSON-RPC 2.0 loop, offline handshake/tools/list, remote proxy with REST fallback, and scratch file export",
+                "max_lines": 450,
+                "exports": ["StdioMcpBridge", "main"]
+              }
+            ]
+          }
+        ],
+        "arrows": [
+          {
+            "id": "A1_AR1",
+            "source": "EXTERNAL",
+            "target": "A11:input",
+            "type": "input",
+            "label": "HTTP JSON-RPC 2.0 Request"
+          },
+          {
+            "id": "A1_AR2",
+            "source": "A12:output",
+            "target": "A11:control",
+            "type": "control",
+            "label": "Tool Schemas"
+          },
+          {
+            "id": "A1_AR3",
+            "source": "A13:output",
+            "target": "A14:mechanism",
+            "type": "mechanism",
+            "label": "Edition Clustering & Ranking"
+          },
+          {
+            "id": "A1_AR4",
+            "source": "A11:output",
+            "target": "A14:input",
+            "type": "input",
+            "label": "Search/Read Tool Args"
+          },
+          {
+            "id": "A1_AR5",
+            "source": "A11:output",
+            "target": "A15:input",
+            "type": "input",
+            "label": "Action Tool Args"
+          },
+          {
+            "id": "A1_AR6",
+            "source": "EXTERNAL",
+            "target": "A16:input",
+            "type": "input",
+            "label": "Stdin JSON-RPC 2.0"
+          },
+          {
+            "id": "A1_AR7",
+            "source": "A12:output",
+            "target": "A16:control",
+            "type": "control",
+            "label": "Offline Tool Definitions"
+          },
+          {
+            "id": "A1_AR8",
+            "source": "A14:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Search/Read Tool Result"
+          },
+          {
+            "id": "A1_AR9",
+            "source": "A15:output",
+            "target": "EXTERNAL",
+            "label": "Action Tool Result",
+            "type": "output"
+          },
+          {
+            "id": "A1_AR10",
+            "source": "A16:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Stdout JSON-RPC 2.0"
+          }
+        ]
+      }
+    }
+  ],
+  "arrows": [
+    {
+      "id": "AR1",
+      "source": "EXTERNAL",
+      "target": "A1:input",
+      "type": "input",
+      "label": "MCP JSON-RPC 2.0 Requests (HTTP / Stdio)"
+    },
+    {
+      "id": "AR2",
+      "source": "EXTERNAL",
+      "target": "A1:control",
+      "type": "control",
+      "label": "MCP 2025-03-26 / Containment Guards"
+    },
+    {
+      "id": "AR3",
+      "source": "EXTERNAL",
+      "target": "A1:mechanism",
+      "type": "mechanism",
+      "label": "FastAPI, CatalogDAO, SearchEngine, DownloadWorker"
+    },
+    {
+      "id": "AR4",
+      "source": "A1:output",
+      "target": "EXTERNAL",
+      "type": "output",
+      "label": "MCP Tool Responses & Exported Files"
+    }
+  ]
+}

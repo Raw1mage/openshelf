@@ -16,7 +16,7 @@ _語言：[zh-hant](./) · **en**_
 
 ## Status
 
-**Verified** · 10 history entries · last advance 2026-12-06 (mode `sync` from (initial))
+**Verified** · 12 history entries · last advance 2026-12-06 (mode `sync` from (initial))
 
 ## Source artifacts
 
@@ -37,16 +37,16 @@ _語言：[zh-hant](./) · **en**_
 ## Recent activity
 
 - 2026-12-06: `sync` (initial) → undefined — post-task sync, clean
+- 2026-12-06: `sync` (initial) → undefined — drift detected: app/api/crawler_routes.py, app/static/js/app/search.js, app/static/js/app/search_dedupe.js, tests/test_search_fix_and_dedupe.py
+- 2026-12-06: `sync` (initial) → undefined — post-task sync, clean
 - 2026-12-06: `sync` (initial) → undefined — drift detected: app/static/js/app/bookstall.js, app/static/js/app/collections.js, app/static/js/app/queue.js, app/static/js/app/search.js, app/static/js/app/settings_mirrors.js, app/static/js/reader/controls.js, app/static/js/reader/engines.js
 - 2026-12-06: `promote` implementing → verified — All IDEF0 modularization checks, runtime smoke, full pytest, and delta ledger verified
-- 2026-12-06: `sync` (initial) → undefined — post-task sync, clean
-- 2026-12-06: `sync` (initial) → undefined — post-task sync, clean
 
 ## Code map
 
 | Activity | Title | Kind | Module | Responsibility | Exports | Key symbols |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | HTTP API Gateway & App Lifecycle | facade | `app/main.py` | FastAPI application entry point, lifespan startup/shutdown, multi-prefix router and static mounts | `app`, `lifespan`, `serve_home`, `serve_reader` | `lifespan:L31`, `app:L47`, `serve_home:L102`, `serve_reader:L115` |
+| A1 | HTTP API Gateway & App Lifecycle | facade | `app/main.py` | FastAPI application entry point, lifespan startup/shutdown, multi-prefix router and static mounts | `app`, `lifespan`, `serve_home`, `serve_reader` | `lifespan:L32`, `app:L48`, `serve_home:L105`, `serve_reader:L118` |
 | A1 | HTTP API Gateway & App Lifecycle | facade | `app/api/__init__.py` | API package initialization facade |  |  |
 | A11 | Catalog Search, Work & Reader Content API | leaf | `app/api/routes.py` | Core catalog search, work detail, file download, manual upload, and reading progress endpoints | `router`, `get_storage`, `get_dao`, `get_search`, `get_pipeline` | `router:L15`, `get_storage:L17`, `get_dao:L20`, `get_search:L23`, `get_pipeline:L26` |
 | A12 | Crawler Search & Download Queue API | leaf | `app/api/crawler_routes.py` | Live search, single/batch download enqueue, and worker job control HTTP endpoints | `router`, `get_crawler`, `get_worker`, `get_dao` | `router:L10`, `get_crawler:L16`, `get_worker:L22`, `get_dao:L28` |
@@ -54,6 +54,13 @@ _語言：[zh-hant](./) · **en**_
 | A14 | Personal Collections CRUD API | leaf | `app/api/collection_routes.py` | Personal collections and bookmark item HTTP endpoints | `router`, `get_dao` | `router:L10`, `get_dao:L13` |
 | A15 | Mirror Settings & Dispatched BR API | leaf | `app/api/settings_routes.py` | Mirror settings CRUD, validation, reset, and dispatched BR status endpoints | `router`, `get_dao`, `get_validator` | `router:L18`, `get_dao:L22`, `get_validator:L26` |
 | A16 | Application Logging Bootstrap | leaf | `app/logging_config.py` | Process-wide logging level resolution and formatter configuration | `resolve_level`, `configure_logging` | `resolve_level:L68`, `configure_logging:L84` |
+| A17 | Dual-Mode MCP Server & Bridge | facade | `app/mcp/__init__.py` | MCP package facade exporting mcp_router, TOOL_DEFINITIONS, and dispatch_tool_call | `mcp_router`, `TOOL_DEFINITIONS`, `dispatch_tool_call` |  |
+| A171 | Streamable HTTP JSON-RPC Router | leaf | `app/mcp/protocol.py` | Streamable HTTP JSON-RPC 2.0 router, protocolVersion negotiation, and tool call dispatch | `router`, `dispatch_jsonrpc`, `dispatch_tool_call` |  |
+| A172 | MCP Tool Schemas & Registry | leaf | `app/mcp/tools_schema.py` | Offline-capable 10-tool JSON Schema definitions and tool metadata | `TOOL_DEFINITIONS`, `TOOL_NAMES`, `get_tool_definition` |  |
+| A173 | Mechanical Edition Deduplication | leaf | `app/mcp/dedupe.py` | Mechanical edition clustering, volume-tag guard, and quality recommendation scoring | `group_and_rank_search_results`, `are_same_book`, `score_book_edition` |  |
+| A174 | Search & Reading Tool Handlers | leaf | `app/mcp/handlers_search.py` | Read/search MCP tool handlers with explicit remote_status codomain | `tool_search_books`, `tool_get_book_detail`, `tool_list_library`, `tool_read_book_content`, `tool_search_in_book` |  |
+| A175 | Download, Export & Collection Handlers | leaf | `app/mcp/handlers_actions.py` | Download queue, safe file export metadata, and collection CRUD MCP tool handlers | `tool_download_book`, `tool_get_download_status`, `tool_export_book_file`, `tool_list_collections`, `tool_manage_collection` |  |
+| A176 | Stdio JSON-RPC Bridge | leaf | `app/mcp/stdio_bridge.py` | Stdio JSON-RPC 2.0 loop, offline handshake/tools/list, remote proxy with REST fallback, and scratch file export | `StdioMcpBridge`, `main` |  |
 | A21 | SQLite Engine & Schema DDL | leaf | `app/db/engine.py` | SQLite connection factory, WAL/FK pragmas, and schema DDL initialization | `DatabaseEngine` | `DatabaseEngine:L9` |
 | A22 | Catalog Data Access Facade | facade | `app/db/dao.py` | Thin CatalogDAO composition facade, process-level bootstrap guard, and mirror constant re-exports | `CatalogDAO`, `DEFAULT_LIBGEN_MIRRORS`, `KNOWN_DEAD_MIRROR_HOSTS`, `is_known_dead_mirror` | `CatalogDAO:L27` |
 | A221 | Works, Manifestations & Reading State DAO | leaf | `app/db/dao_works.py` | CatalogWorksMixin implementing works, identifiers, manifestations, file objects, FTS sync, and reading state CRUD | `CatalogWorksMixin` | `CatalogWorksMixin:L19` |
@@ -104,4 +111,4 @@ _語言：[zh-hant](./) · **en**_
 
 Source of truth: [`idef0.json`](./idef0.json) `modules[]` / `codeMap`.
 
-<!-- AUTO-GENERATED by plan-builder MCP plan_sync · 2026-12-06T14:59:53Z · do not edit this file. -->
+<!-- AUTO-GENERATED by plan-builder MCP plan_sync · 2026-12-06T15:09:03Z · do not edit this file. -->

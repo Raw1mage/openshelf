@@ -20,19 +20,19 @@
           "key_symbols": [
             {
               "name": "lifespan",
-              "line": 31
+              "line": 32
             },
             {
               "name": "app",
-              "line": 47
+              "line": 48
             },
             {
               "name": "serve_home",
-              "line": 102
+              "line": 105
             },
             {
               "name": "serve_reader",
-              "line": 115
+              "line": 118
             }
           ]
         },
@@ -246,9 +246,185 @@
                 ]
               }
             ]
+          },
+          {
+            "id": "A17",
+            "title": "Dual-Mode MCP Server & Bridge",
+            "description": "Streamable HTTP MCP JSON-RPC 2.0 endpoints, offline-capable stdio bridge, edition deduplication, and 10 OpenShelf tools.",
+            "modules": [
+              {
+                "path": "app/mcp/__init__.py",
+                "responsibility": "MCP package facade exporting mcp_router, TOOL_DEFINITIONS, and dispatch_tool_call",
+                "facade": true,
+                "exports": ["mcp_router", "TOOL_DEFINITIONS", "dispatch_tool_call"]
+              }
+            ],
+            "decomposition": {
+              "diagram_title": "A17: Dual-Mode MCP Server & Bridge",
+              "node_reference": "A17",
+              "activities": [
+                {
+                  "id": "A171",
+                  "title": "Streamable HTTP JSON-RPC Router",
+                  "description": "FastAPI /mcp router handling initialize, ping, tools/list, tools/call, and JSON-RPC 2.0 error envelopes.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/mcp/protocol.py",
+                      "responsibility": "Streamable HTTP JSON-RPC 2.0 router, protocolVersion negotiation, and tool call dispatch",
+                      "exports": ["router", "dispatch_jsonrpc", "dispatch_tool_call"]
+                    }
+                  ]
+                },
+                {
+                  "id": "A172",
+                  "title": "MCP Tool Schemas & Registry",
+                  "description": "Declarative JSON Schemas and metadata for all 10 OpenShelf MCP tools.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/mcp/tools_schema.py",
+                      "responsibility": "Offline-capable 10-tool JSON Schema definitions and tool metadata",
+                      "exports": ["TOOL_DEFINITIONS", "TOOL_NAMES", "get_tool_definition"]
+                    }
+                  ]
+                },
+                {
+                  "id": "A173",
+                  "title": "Mechanical Edition Deduplication",
+                  "description": "Python mirror of search_dedupe.js clustering same-work editions with volume guards and quality ranking.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/mcp/dedupe.py",
+                      "responsibility": "Mechanical edition clustering, volume-tag guard, and quality recommendation scoring",
+                      "exports": ["group_and_rank_search_results", "are_same_book", "score_book_edition"]
+                    }
+                  ]
+                },
+                {
+                  "id": "A174",
+                  "title": "Search & Reading Tool Handlers",
+                  "description": "Handlers for search_books, get_book_detail, list_library, read_book_content, and search_in_book.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/mcp/handlers_search.py",
+                      "responsibility": "Read/search MCP tool handlers with explicit remote_status codomain",
+                      "exports": ["tool_search_books", "tool_get_book_detail", "tool_list_library", "tool_read_book_content", "tool_search_in_book"]
+                    }
+                  ]
+                },
+                {
+                  "id": "A175",
+                  "title": "Download, Export & Collection Handlers",
+                  "description": "Handlers for download_book, get_download_status, export_book_file, list_collections, and manage_collection.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/mcp/handlers_actions.py",
+                      "responsibility": "Download queue, safe file export metadata, and collection CRUD MCP tool handlers",
+                      "exports": ["tool_download_book", "tool_get_download_status", "tool_export_book_file", "tool_list_collections", "tool_manage_collection"]
+                    }
+                  ]
+                },
+                {
+                  "id": "A176",
+                  "title": "Stdio JSON-RPC Bridge",
+                  "description": "Offline-capable stdio MCP bridge proxying tools/call to OPENSHELF_API_URL and saving exported book files safely.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/mcp/stdio_bridge.py",
+                      "responsibility": "Stdio JSON-RPC 2.0 loop, offline handshake/tools/list, remote proxy with REST fallback, and scratch file export",
+                      "exports": ["StdioMcpBridge", "main"]
+                    }
+                  ]
+                }
+              ],
+              "arrows": [
+                {
+                  "id": "A17_AR1",
+                  "source": "EXTERNAL",
+                  "target": "A171:input",
+                  "type": "input",
+                  "label": "HTTP JSON-RPC 2.0 Request"
+                },
+                {
+                  "id": "A17_AR2",
+                  "source": "A172:output",
+                  "target": "A171:control",
+                  "type": "control",
+                  "label": "Tool Schemas"
+                },
+                {
+                  "id": "A17_AR3",
+                  "source": "A173:output",
+                  "target": "A174:mechanism",
+                  "type": "mechanism",
+                  "label": "Edition Clustering & Ranking"
+                },
+                {
+                  "id": "A17_AR4",
+                  "source": "A171:output",
+                  "target": "A174:input",
+                  "type": "input",
+                  "label": "Search/Read Tool Args"
+                },
+                {
+                  "id": "A17_AR5",
+                  "source": "A171:output",
+                  "target": "A175:input",
+                  "type": "input",
+                  "label": "Action Tool Args"
+                },
+                {
+                  "id": "A17_AR6",
+                  "source": "EXTERNAL",
+                  "target": "A176:input",
+                  "type": "input",
+                  "label": "Stdin JSON-RPC 2.0"
+                },
+                {
+                  "id": "A17_AR7",
+                  "source": "A172:output",
+                  "target": "A176:control",
+                  "type": "control",
+                  "label": "Offline Tool Definitions"
+                },
+                {
+                  "id": "A17_AR8",
+                  "source": "A174:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Search/Read Tool Result"
+                },
+                {
+                  "id": "A17_AR9",
+                  "source": "A175:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Action Tool Result"
+                },
+                {
+                  "id": "A17_AR10",
+                  "source": "A176:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Stdout JSON-RPC 2.0"
+                }
+              ]
+            }
           }
         ],
         "arrows": [
+          {
+            "id": "A1_AR13",
+            "source": "EXTERNAL",
+            "target": "A17:input",
+            "type": "input",
+            "label": "MCP Streamable HTTP & Stdio Requests"
+          },
           {
             "id": "A1_AR1",
             "source": "EXTERNAL",

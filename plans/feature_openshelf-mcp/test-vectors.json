@@ -1,0 +1,32 @@
+[
+  {
+    "id": "TV-01",
+    "description": "Streamable HTTP initialize and tools/list return all 10 tools",
+    "input": {"method": "tools/list"},
+    "expected": {"tool_count": 10}
+  },
+  {
+    "id": "TV-02",
+    "description": "Unknown tool returns isError=true",
+    "input": {"method": "tools/call", "params": {"name": "nonexistent_tool", "arguments": {}}},
+    "expected": {"isError": true}
+  },
+  {
+    "id": "TV-03",
+    "description": "search_books distinguishes remote_status empty vs timeout vs failed vs not-run",
+    "input": {"tool": "search_books", "include_remote": true},
+    "expected": {"remote_status_enum": ["ok", "empty", "timeout", "failed", "not-run"]}
+  },
+  {
+    "id": "TV-04",
+    "description": "export_book_file rejects path traversal and missing work_id",
+    "input": {"work_id": "../../etc/passwd"},
+    "expected": {"http_status_in": [400, 403, 404]}
+  },
+  {
+    "id": "TV-05",
+    "description": "Stdio bridge initialize + tools/list works offline",
+    "input": {"OPENSHELF_API_URL": "http://127.0.0.1:19999/offline"},
+    "expected": {"tool_count": 10}
+  }
+]

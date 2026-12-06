@@ -1,0 +1,12 @@
+{
+  "id": "openshelf",
+  "name": "OpenShelf",
+  "description": "OpenShelf local library, live mirror search, download queue, file export, and collection management MCP server.",
+  "transport": "stdio",
+  "command": "/home/pkcs12/projects/openshelf/.venv/bin/python",
+  "args": ["-m", "app.mcp.stdio_bridge"],
+  "cwd": "/home/pkcs12/projects/openshelf",
+  "env": {
+    "OPENSHELF_API_URL": "https://cms.thesmart.cc/openshelf"
+  }
+}

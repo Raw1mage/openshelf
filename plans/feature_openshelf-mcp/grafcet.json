@@ -1,0 +1,53 @@
+[
+  {
+    "StepNumber": 0,
+    "ModuleRef": "A11",
+    "StepType": "initial",
+    "StepAction": "Receive JSON-RPC 2.0 request on /mcp, /openshelf/mcp, or stdin",
+    "LinkInputType": [],
+    "LinkInputNumber": [],
+    "LinkOutputNumber": [1, 2],
+    "LinkOutputType": "divergence_or",
+    "Condition": [
+      "valid_json_envelope",
+      "invalid_json_or_method"
+    ],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 1,
+    "ModuleRef": "A12",
+    "StepType": "normal",
+    "StepAction": "Handle initialize/ping/tools/list or dispatch tools/call to A14/A15",
+    "LinkInputType": ["track"],
+    "LinkInputNumber": [0],
+    "LinkOutputNumber": [3],
+    "LinkOutputType": "track",
+    "Condition": ["response_ready"],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 2,
+    "ModuleRef": "A11",
+    "StepType": "normal",
+    "StepAction": "Emit JSON-RPC error (-32700/-32600/-32601/-32602) or isError=true",
+    "LinkInputType": ["track"],
+    "LinkInputNumber": [0],
+    "LinkOutputNumber": [3],
+    "LinkOutputType": "track",
+    "Condition": ["error_formatted"],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 3,
+    "ModuleRef": "A16",
+    "StepType": "normal",
+    "StepAction": "Return Streamable HTTP JSON response or stdout JSON-RPC line",
+    "LinkInputType": ["convergence_or"],
+    "LinkInputNumber": [1, 2],
+    "LinkOutputNumber": [],
+    "LinkOutputType": "track",
+    "Condition": [],
+    "SubGrafcet": []
+  }
+]

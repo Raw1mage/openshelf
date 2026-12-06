@@ -1,0 +1,29 @@
+[
+  {
+    "title": "Streamable HTTP MCP Tool Call",
+    "participants": ["MCPClient", "FastAPIProtocol", "Handlers", "CatalogAndCrawler"],
+    "messages": [
+      {"from": "MCPClient", "to": "FastAPIProtocol", "label": "POST /openshelf/mcp initialize"},
+      {"from": "FastAPIProtocol", "to": "MCPClient", "label": "200 OK protocolVersion + capabilities"},
+      {"from": "MCPClient", "to": "FastAPIProtocol", "label": "POST /openshelf/mcp tools/call search_books"},
+      {"from": "FastAPIProtocol", "to": "Handlers", "label": "dispatch_tool_call(search_books, args)"},
+      {"from": "Handlers", "to": "CatalogAndCrawler", "label": "SearchEngine.search + LibgenCrawler.search"},
+      {"from": "CatalogAndCrawler", "to": "Handlers", "label": "local items + remote items/status"},
+      {"from": "Handlers", "to": "FastAPIProtocol", "label": "structuredContent + content text"},
+      {"from": "FastAPIProtocol", "to": "MCPClient", "label": "200 OK JSON-RPC result"}
+    ]
+  },
+  {
+    "title": "Stdio Bridge Offline Handshake & File Export",
+    "participants": ["Host", "StdioBridge", "ToolsSchema", "RemoteOpenShelf"],
+    "messages": [
+      {"from": "Host", "to": "StdioBridge", "label": "stdin initialize + tools/list"},
+      {"from": "StdioBridge", "to": "ToolsSchema", "label": "read TOOL_DEFINITIONS locally"},
+      {"from": "StdioBridge", "to": "Host", "label": "stdout 10 tools (no network needed)"},
+      {"from": "Host", "to": "StdioBridge", "label": "stdin tools/call export_book_file"},
+      {"from": "StdioBridge", "to": "RemoteOpenShelf", "label": "GET /api/works/{work_id}/file"},
+      {"from": "RemoteOpenShelf", "to": "StdioBridge", "label": "stream file bytes"},
+      {"from": "StdioBridge", "to": "Host", "label": "stdout {local_path, filename, size_bytes, sha256, download_url}"}
+    ]
+  }
+]

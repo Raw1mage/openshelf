@@ -1,0 +1,14 @@
+{
+  "jsonrpc_envelope": {
+    "required": ["jsonrpc", "method"],
+    "optional": ["id", "params"]
+  },
+  "tool_result": {
+    "required": ["content"],
+    "optional": ["structuredContent", "isError"]
+  },
+  "export_book_file_result": {
+    "required": ["work_id", "filename", "size_bytes", "sha256", "download_url"],
+    "optional": ["local_path"]
+  }
+}

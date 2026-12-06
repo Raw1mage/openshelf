@@ -80,6 +80,29 @@ def get_work_parsed_content(
     return content
 
 
+@router.get("/works/{work_id}/file")
+def download_work_file(
+    work_id: str,
+    storage: StorageManager = Depends(get_storage),
+    dao: CatalogDAO = Depends(get_dao)
+):
+    """安全下載本地原始書籍檔案（含儲存根目錄邊界 containment 檢查）。"""
+    from app.mcp.handlers_actions import resolve_safe_work_file
+
+    try:
+        _detail, file_path, media_type, filename = resolve_safe_work_file(work_id, storage, dao)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+    return FileResponse(
+        path=str(file_path),
+        media_type=media_type,
+        filename=filename
+    )
+
+
 @router.get("/files/{work_id}/raw")
 def get_raw_file(
     work_id: str,
