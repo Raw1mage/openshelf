@@ -1,0 +1,2258 @@
+{
+  "diagram_title": "OpenShelf Platform — IDEF0 Functional Decomposition",
+  "node_reference": "A0",
+  "activities": [
+    {
+      "id": "A1",
+      "title": "HTTP API Gateway & App Lifecycle",
+      "description": "Configure logging, initialize lifespan services, mount static and multi-prefix FastAPI routers, and dispatch HTTP requests.",
+      "modules": [
+        {
+          "path": "app/main.py",
+          "responsibility": "FastAPI application entry point, lifespan startup/shutdown, multi-prefix router and static mounts",
+          "facade": true,
+          "exports": [
+            "app",
+            "lifespan",
+            "serve_home",
+            "serve_reader"
+          ],
+          "key_symbols": [
+            {
+              "name": "lifespan",
+              "line": 31
+            },
+            {
+              "name": "app",
+              "line": 47
+            },
+            {
+              "name": "serve_home",
+              "line": 102
+            },
+            {
+              "name": "serve_reader",
+              "line": 115
+            }
+          ]
+        },
+        {
+          "path": "app/api/__init__.py",
+          "responsibility": "API package initialization facade",
+          "facade": true
+        }
+      ],
+      "decomposition": {
+        "diagram_title": "A1: HTTP API Gateway & App Lifecycle",
+        "node_reference": "A1",
+        "activities": [
+          {
+            "id": "A11",
+            "title": "Catalog Search, Work & Reader Content API",
+            "description": "Serve health checks, local FTS search, work metadata, parsed Markdown content, raw file streaming, upload ingestion, and reading progress updates.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/api/routes.py",
+                "responsibility": "Core catalog search, work detail, file download, manual upload, and reading progress endpoints",
+                "exports": [
+                  "router",
+                  "get_storage",
+                  "get_dao",
+                  "get_search",
+                  "get_pipeline"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "router",
+                    "line": 15
+                  },
+                  {
+                    "name": "get_storage",
+                    "line": 17
+                  },
+                  {
+                    "name": "get_dao",
+                    "line": 20
+                  },
+                  {
+                    "name": "get_search",
+                    "line": 23
+                  },
+                  {
+                    "name": "get_pipeline",
+                    "line": 26
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A12",
+            "title": "Crawler Search & Download Queue API",
+            "description": "Expose live/multi-source crawler search annotated with local status and manage download queue enqueue, control, and collection assignment endpoints.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/api/crawler_routes.py",
+                "responsibility": "Live search, single/batch download enqueue, and worker job control HTTP endpoints",
+                "exports": [
+                  "router",
+                  "get_crawler",
+                  "get_worker",
+                  "get_dao"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "router",
+                    "line": 10
+                  },
+                  {
+                    "name": "get_crawler",
+                    "line": 16
+                  },
+                  {
+                    "name": "get_worker",
+                    "line": 22
+                  },
+                  {
+                    "name": "get_dao",
+                    "line": 28
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A13",
+            "title": "Bookstall Category Tree & Shelf API",
+            "description": "Serve Dewey-inspired category tree with rollup counts and hybrid local-plus-remote category browsing.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/api/category_routes.py",
+                "responsibility": "Category tree, category detail, and paginated bookstall works endpoints",
+                "exports": [
+                  "router",
+                  "get_dao",
+                  "get_remote_catalog_dao",
+                  "get_crawler",
+                  "get_refresher"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "router",
+                    "line": 19
+                  },
+                  {
+                    "name": "get_dao",
+                    "line": 24
+                  },
+                  {
+                    "name": "get_remote_catalog_dao",
+                    "line": 28
+                  },
+                  {
+                    "name": "get_crawler",
+                    "line": 32
+                  },
+                  {
+                    "name": "get_refresher",
+                    "line": 39
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A14",
+            "title": "Personal Collections CRUD API",
+            "description": "Serve personal collection CRUD and work-to-collection membership endpoints.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/api/collection_routes.py",
+                "responsibility": "Personal collections and bookmark item HTTP endpoints",
+                "exports": [
+                  "router",
+                  "get_dao"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "router",
+                    "line": 10
+                  },
+                  {
+                    "name": "get_dao",
+                    "line": 13
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A15",
+            "title": "Mirror Settings & Dispatched BR API",
+            "description": "Manage Libgen mirror configuration, pre-flight mirror validation, mirror reset, and dispatched BR notice listing.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/api/settings_routes.py",
+                "responsibility": "Mirror settings CRUD, validation, reset, and dispatched BR status endpoints",
+                "exports": [
+                  "router",
+                  "get_dao",
+                  "get_validator"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "router",
+                    "line": 18
+                  },
+                  {
+                    "name": "get_dao",
+                    "line": 22
+                  },
+                  {
+                    "name": "get_validator",
+                    "line": 26
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A16",
+            "title": "Application Logging Bootstrap",
+            "description": "Configure structured root and app logger formatting and level resolution at module import time.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/logging_config.py",
+                "responsibility": "Process-wide logging level resolution and formatter configuration",
+                "exports": [
+                  "resolve_level",
+                  "configure_logging"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "resolve_level",
+                    "line": 68
+                  },
+                  {
+                    "name": "configure_logging",
+                    "line": 84
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "arrows": [
+          {
+            "id": "A1_AR1",
+            "source": "EXTERNAL",
+            "target": "A11:input",
+            "type": "input",
+            "label": "Catalog & Reader HTTP Requests"
+          },
+          {
+            "id": "A1_AR2",
+            "source": "EXTERNAL",
+            "target": "A12:input",
+            "type": "input",
+            "label": "Crawler & Queue HTTP Requests"
+          },
+          {
+            "id": "A1_AR3",
+            "source": "EXTERNAL",
+            "target": "A13:input",
+            "type": "input",
+            "label": "Category & Shelf HTTP Requests"
+          },
+          {
+            "id": "A1_AR4",
+            "source": "EXTERNAL",
+            "target": "A14:input",
+            "type": "input",
+            "label": "Collection CRUD Requests"
+          },
+          {
+            "id": "A1_AR5",
+            "source": "EXTERNAL",
+            "target": "A15:input",
+            "type": "input",
+            "label": "Settings & BR Notice Requests"
+          },
+          {
+            "id": "A1_AR6",
+            "source": "EXTERNAL",
+            "target": "A16:input",
+            "type": "input",
+            "label": "LOG_LEVEL & App Log Events"
+          },
+          {
+            "id": "A1_AR7",
+            "source": "A16:output",
+            "target": "A11:control",
+            "type": "control",
+            "label": "Configured App Loggers"
+          },
+          {
+            "id": "A1_AR8",
+            "source": "A11:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Catalog & Stream Responses"
+          },
+          {
+            "id": "A1_AR9",
+            "source": "A12:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Search & Queue JSON"
+          },
+          {
+            "id": "A1_AR10",
+            "source": "A13:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Category Tree & Shelf JSON"
+          },
+          {
+            "id": "A1_AR11",
+            "source": "A14:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Collection JSON"
+          },
+          {
+            "id": "A1_AR12",
+            "source": "A15:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Mirror Status & BR Notices"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A2",
+      "title": "Catalog Persistence, Search & Domain Models",
+      "description": "Manage SQLite schema bootstrap, FTS5 search, catalog CRUD via CatalogDAO facade, remote catalog cache, and Pydantic domain schemas.",
+      "decomposition": {
+        "diagram_title": "A2: Catalog Persistence, Search & Domain Models",
+        "node_reference": "A2",
+        "activities": [
+          {
+            "id": "A21",
+            "title": "SQLite Engine & Schema DDL",
+            "description": "Provide SQLite WAL connection management, pragma setup, and base DDL schema creation.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/db/engine.py",
+                "responsibility": "SQLite connection factory, WAL/FK pragmas, and schema DDL initialization",
+                "exports": [
+                  "DatabaseEngine"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "DatabaseEngine",
+                    "line": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A22",
+            "title": "Catalog Data Access Facade",
+            "description": "Compose CatalogDAO from cohesive persistence mixins and re-export mirror defaults and dead-mirror predicate.",
+            "modules": [
+              {
+                "path": "app/db/dao.py",
+                "responsibility": "Thin CatalogDAO composition facade, process-level bootstrap guard, and mirror constant re-exports",
+                "facade": true,
+                "exports": [
+                  "CatalogDAO",
+                  "DEFAULT_LIBGEN_MIRRORS",
+                  "KNOWN_DEAD_MIRROR_HOSTS",
+                  "is_known_dead_mirror"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "CatalogDAO",
+                    "line": 27
+                  }
+                ]
+              }
+            ],
+            "decomposition": {
+              "diagram_title": "A22: Catalog Data Access Facade",
+              "node_reference": "A22",
+              "activities": [
+                {
+                  "id": "A221",
+                  "title": "Works, Manifestations & Reading State DAO",
+                  "description": "Persist works, identifiers, manifestations, torrent sources, file objects, FTS updates, and reading progress.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/db/dao_works.py",
+                      "responsibility": "CatalogWorksMixin implementing works, identifiers, manifestations, file objects, FTS sync, and reading state CRUD",
+                      "exports": [
+                        "CatalogWorksMixin"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "CatalogWorksMixin",
+                          "line": 19
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A222",
+                  "title": "Personal Collections DAO",
+                  "description": "Manage personal collections and work-collection memberships.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/db/dao_collections.py",
+                      "responsibility": "CatalogCollectionsMixin implementing collection CRUD and work membership queries",
+                      "exports": [
+                        "CatalogCollectionsMixin"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "CatalogCollectionsMixin",
+                          "line": 13
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A223",
+                  "title": "Category Tree & Classification DAO",
+                  "description": "Query category trees with distinct work rollups, persist classification outcomes atomically, and paginate category works.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/db/dao_categories.py",
+                      "responsibility": "CatalogCategoriesMixin implementing category tree rollups, classification persistence, and category work queries",
+                      "exports": [
+                        "CatalogCategoriesMixin"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "CatalogCategoriesMixin",
+                          "line": 11
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A224",
+                  "title": "Migrations, Seeding & Mirror Settings DAO",
+                  "description": "Execute idempotent column migrations, seed default category trees, and manage app settings and Libgen mirror configs.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/db/dao_settings.py",
+                      "responsibility": "CatalogSettingsMixin, DEFAULT_LIBGEN_MIRRORS, KNOWN_DEAD_MIRROR_HOSTS, and is_known_dead_mirror",
+                      "exports": [
+                        "CatalogSettingsMixin",
+                        "DEFAULT_LIBGEN_MIRRORS",
+                        "KNOWN_DEAD_MIRROR_HOSTS",
+                        "is_known_dead_mirror"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "DEFAULT_LIBGEN_MIRRORS",
+                          "line": 10
+                        },
+                        {
+                          "name": "KNOWN_DEAD_MIRROR_HOSTS",
+                          "line": 108
+                        },
+                        {
+                          "name": "is_known_dead_mirror",
+                          "line": 116
+                        },
+                        {
+                          "name": "CatalogSettingsMixin",
+                          "line": 123
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "arrows": [
+                {
+                  "id": "A22_AR1",
+                  "source": "EXTERNAL",
+                  "target": "A224:input",
+                  "type": "input",
+                  "label": "SQLite Engine & Default Taxonomy"
+                },
+                {
+                  "id": "A22_AR2",
+                  "source": "A224:output",
+                  "target": "A221:control",
+                  "type": "control",
+                  "label": "Migrated Schema & Mirror Config"
+                },
+                {
+                  "id": "A22_AR3",
+                  "source": "A224:output",
+                  "target": "A223:control",
+                  "type": "control",
+                  "label": "Seeded Categories & Schema"
+                },
+                {
+                  "id": "A22_AR4",
+                  "source": "A221:output",
+                  "target": "A222:input",
+                  "type": "input",
+                  "label": "Persisted Work IDs"
+                },
+                {
+                  "id": "A22_AR5",
+                  "source": "A221:output",
+                  "target": "A223:input",
+                  "type": "input",
+                  "label": "Works for Classification"
+                },
+                {
+                  "id": "A22_AR6",
+                  "source": "A222:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Collection Records"
+                },
+                {
+                  "id": "A22_AR7",
+                  "source": "A223:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Category Trees & Rollups"
+                }
+              ]
+            }
+          },
+          {
+            "id": "A23",
+            "title": "Default Category Taxonomy Tree",
+            "description": "Provide the static Dewey-inspired category tree definition with slugs, icons, and hierarchies.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/db/categories.py",
+                "responsibility": "Static DEFAULT_CATEGORY_TREE hierarchy definitions",
+                "exports": [
+                  "DEFAULT_CATEGORY_TREE"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "DEFAULT_CATEGORY_TREE",
+                    "line": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A24",
+            "title": "FTS5 Local Full-Text Search Engine",
+            "description": "Tokenize search queries, execute SQLite FTS5 BM25 queries, and build context snippets.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/db/search.py",
+                "responsibility": "FTS5 query normalization, BM25 ranking, and text snippet builder",
+                "exports": [
+                  "SearchEngine",
+                  "build_fts_query",
+                  "extract_query_terms"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "build_fts_query",
+                    "line": 18
+                  },
+                  {
+                    "name": "extract_query_terms",
+                    "line": 50
+                  },
+                  {
+                    "name": "SearchEngine",
+                    "line": 126
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A25",
+            "title": "Remote Catalog Persistence Cache",
+            "description": "Persist multi-source remote catalog records, category watermarks, and Open Library enrichment fields.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/db/remote_catalog.py",
+                "responsibility": "RemoteCatalogDAO for persistent remote catalog items, refreshes, and enrichment",
+                "exports": [
+                  "RemoteCatalogDAO"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "RemoteCatalogDAO",
+                    "line": 10
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A26",
+            "title": "Catalog Pydantic Domain Models",
+            "description": "Define request/response Pydantic models for works, manifestations, collections, categories, and license metadata.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/models/catalog.py",
+                "responsibility": "Pydantic DTOs and source license helpers for catalog domain entities",
+                "exports": [
+                  "WorkCreate",
+                  "WorkDetailRead",
+                  "SearchResultItem",
+                  "CollectionCreate",
+                  "CategoryTreeNode"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "WorkCreate",
+                    "line": 107
+                  },
+                  {
+                    "name": "WorkDetailRead",
+                    "line": 119
+                  },
+                  {
+                    "name": "SearchResultItem",
+                    "line": 125
+                  },
+                  {
+                    "name": "CollectionCreate",
+                    "line": 182
+                  },
+                  {
+                    "name": "CategoryTreeNode",
+                    "line": 230
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "arrows": [
+          {
+            "id": "A2_AR1",
+            "source": "EXTERNAL",
+            "target": "A21:input",
+            "type": "input",
+            "label": "Database File Path"
+          },
+          {
+            "id": "A2_AR2",
+            "source": "A21:output",
+            "target": "A22:mechanism",
+            "type": "mechanism",
+            "label": "SQLite Sessions"
+          },
+          {
+            "id": "A2_AR3",
+            "source": "A23:output",
+            "target": "A22:control",
+            "type": "control",
+            "label": "Default Category Tree"
+          },
+          {
+            "id": "A2_AR4",
+            "source": "A26:output",
+            "target": "A22:control",
+            "type": "control",
+            "label": "Domain DTO Contracts"
+          },
+          {
+            "id": "A2_AR5",
+            "source": "A21:output",
+            "target": "A24:mechanism",
+            "type": "mechanism",
+            "label": "FTS5 Index Connection"
+          },
+          {
+            "id": "A2_AR6",
+            "source": "A21:output",
+            "target": "A25:mechanism",
+            "type": "mechanism",
+            "label": "Remote Catalog Connection"
+          },
+          {
+            "id": "A2_AR7",
+            "source": "A22:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Works, Collections & Categories"
+          },
+          {
+            "id": "A2_AR8",
+            "source": "A24:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Ranked Local Search Results"
+          },
+          {
+            "id": "A2_AR9",
+            "source": "A25:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Cached Remote Catalog Items"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A3",
+      "title": "Smart Book Classification",
+      "description": "Classify works into leaf categories using deterministic keyword rules and optional OpenAI-compatible LLM fallback.",
+      "modules": [
+        {
+          "path": "app/classification/__init__.py",
+          "responsibility": "Smart book classification package exports",
+          "facade": true,
+          "exports": [
+            "ClassificationService",
+            "ClassificationOutcome",
+            "ClassificationState",
+            "ClassificationSource"
+          ]
+        }
+      ],
+      "decomposition": {
+        "diagram_title": "A3: Smart Book Classification",
+        "node_reference": "A3",
+        "activities": [
+          {
+            "id": "A31",
+            "title": "Classification Service Orchestrator",
+            "description": "Coordinate rule-first and LLM fallback classification and persist outcomes atomically.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/classification/service.py",
+                "responsibility": "ClassificationService orchestrating rule and LLM classifiers with DAO writes",
+                "exports": [
+                  "ClassificationService"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "ClassificationService",
+                    "line": 19
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A32",
+            "title": "Classification Outcome & State Codomain",
+            "description": "Represent explicit classification outcome states, sources, and validated category payloads.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/classification/result.py",
+                "responsibility": "ClassificationState, ClassificationSource, and ClassificationOutcome value objects",
+                "exports": [
+                  "ClassificationState",
+                  "ClassificationSource",
+                  "ClassificationOutcome"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "ClassificationState",
+                    "line": 13
+                  },
+                  {
+                    "name": "ClassificationSource",
+                    "line": 25
+                  },
+                  {
+                    "name": "ClassificationOutcome",
+                    "line": 46
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A33",
+            "title": "Taxonomy Projection & Lookup",
+            "description": "Derive leaf category sets, parent lookups, and LLM prompt taxonomy tables from DEFAULT_CATEGORY_TREE.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/classification/taxonomy.py",
+                "responsibility": "Read-only taxonomy queries and leaf category projection helpers",
+                "exports": [
+                  "all_category_ids",
+                  "leaf_category_ids",
+                  "parent_of",
+                  "category_name",
+                  "taxonomy_catalog"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "all_category_ids",
+                    "line": 13
+                  },
+                  {
+                    "name": "leaf_category_ids",
+                    "line": 23
+                  },
+                  {
+                    "name": "parent_of",
+                    "line": 41
+                  },
+                  {
+                    "name": "category_name",
+                    "line": 52
+                  },
+                  {
+                    "name": "taxonomy_catalog",
+                    "line": 62
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A34",
+            "title": "Deterministic Keyword Rule Classifier",
+            "description": "Match book metadata against boundary-safe keyword tables for zero-cost offline classification.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/classification/rules.py",
+                "responsibility": "Boundary-safe keyword rule matcher and RuleClassifier",
+                "exports": [
+                  "RuleClassifier",
+                  "match_rule_categories",
+                  "rule_candidate_ids"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "match_rule_categories",
+                    "line": 131
+                  },
+                  {
+                    "name": "RuleClassifier",
+                    "line": 152
+                  },
+                  {
+                    "name": "rule_candidate_ids",
+                    "line": 180
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A35",
+            "title": "OpenAI-Compatible LLM Classifier",
+            "description": "Prompt OpenAI-compatible endpoints and strictly validate returned leaf category IDs.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/classification/llm.py",
+                "responsibility": "ClassifierConfig, prompt builder, strict JSON validator, and LLMClassifier",
+                "exports": [
+                  "ClassifierConfig",
+                  "ClassificationRejected",
+                  "LLMClassifier",
+                  "parse_and_validate"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "ClassifierConfig",
+                    "line": 53
+                  },
+                  {
+                    "name": "ClassificationRejected",
+                    "line": 117
+                  },
+                  {
+                    "name": "parse_and_validate",
+                    "line": 154
+                  },
+                  {
+                    "name": "LLMClassifier",
+                    "line": 252
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "arrows": [
+          {
+            "id": "A3_AR1",
+            "source": "EXTERNAL",
+            "target": "A31:input",
+            "type": "input",
+            "label": "Work Metadata & Extracted Text"
+          },
+          {
+            "id": "A3_AR2",
+            "source": "A33:output",
+            "target": "A34:control",
+            "type": "control",
+            "label": "Leaf Category IDs"
+          },
+          {
+            "id": "A3_AR3",
+            "source": "A33:output",
+            "target": "A35:control",
+            "type": "control",
+            "label": "Taxonomy Catalog"
+          },
+          {
+            "id": "A3_AR4",
+            "source": "A34:output",
+            "target": "A31:input",
+            "type": "input",
+            "label": "Rule Classification Outcome"
+          },
+          {
+            "id": "A3_AR5",
+            "source": "A35:output",
+            "target": "A31:input",
+            "type": "input",
+            "label": "LLM Classification Outcome"
+          },
+          {
+            "id": "A3_AR6",
+            "source": "A32:output",
+            "target": "A31:control",
+            "type": "control",
+            "label": "Outcome Codomain Contract"
+          },
+          {
+            "id": "A3_AR7",
+            "source": "A31:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Persisted Work Classification"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A4",
+      "title": "Remote Source Crawling & Download Execution",
+      "description": "Search Libgen and open catalogs, validate mirrors, resolve direct URLs, and manage resumable downloads.",
+      "modules": [
+        {
+          "path": "app/crawler/__init__.py",
+          "responsibility": "Crawler package exports",
+          "facade": true
+        }
+      ],
+      "decomposition": {
+        "diagram_title": "A4: Remote Source Crawling & Download Execution",
+        "node_reference": "A4",
+        "activities": [
+          {
+            "id": "A41",
+            "title": "Libgen Live Search & HTML Parsers",
+            "description": "Execute paginated Libgen search across active mirrors and parse libgen.li / libgen.is HTML with MD5 gating.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/crawler/libgen_live.py",
+                "responsibility": "LibgenCrawler live search, query expansion, torrent/year parsing, and HTML table parsers",
+                "exports": [
+                  "LibgenCrawler",
+                  "make_work_id"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "make_work_id",
+                    "line": 12
+                  },
+                  {
+                    "name": "LibgenCrawler",
+                    "line": 23
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A42",
+            "title": "Mirror Resolution & Health Validation",
+            "description": "Resolve real binary download URLs from mirror pages and run pre-flight health checks with BR dispatch.",
+            "decomposition": {
+              "diagram_title": "A42: Mirror Resolution & Health Validation",
+              "node_reference": "A42",
+              "activities": [
+                {
+                  "id": "A421",
+                  "title": "Mirror Download URL Resolver",
+                  "description": "Follow Libgen mirror interstitial pages to extract direct binary download links.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/mirror_resolver.py",
+                      "responsibility": "MirrorResolver direct download URL extraction",
+                      "exports": [
+                        "MirrorResolver"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "MirrorResolver",
+                          "line": 9
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A422",
+                  "title": "Mirror Health & BR Dispatch Validator",
+                  "description": "Probe mirror availability, detect HTML layout incompatibility, and emit BR files on parser failure.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/validator.py",
+                      "responsibility": "MirrorValidator health probes and BR dispatch diagnostics",
+                      "exports": [
+                        "MirrorValidator",
+                        "BRDispatchTargetMissing"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "BRDispatchTargetMissing",
+                          "line": 18
+                        },
+                        {
+                          "name": "MirrorValidator",
+                          "line": 26
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "arrows": [
+                {
+                  "id": "A42_AR1",
+                  "source": "EXTERNAL",
+                  "target": "A421:input",
+                  "type": "input",
+                  "label": "MD5 & Mirror URLs"
+                },
+                {
+                  "id": "A42_AR2",
+                  "source": "EXTERNAL",
+                  "target": "A422:input",
+                  "type": "input",
+                  "label": "Configured Mirror List"
+                },
+                {
+                  "id": "A42_AR3",
+                  "source": "A421:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Direct Binary Download URL"
+                },
+                {
+                  "id": "A42_AR4",
+                  "source": "A422:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Mirror Validation & BR Notices"
+                }
+              ]
+            }
+          },
+          {
+            "id": "A43",
+            "title": "Download Worker & Queue Lifecycle",
+            "description": "Orchestrate resumable HTTP downloads using local ext4 staging, persistent JSON queue state, and ingestion handoff.",
+            "modules": [
+              {
+                "path": "app/crawler/download_worker.py",
+                "responsibility": "DownloadJob entity, dedicated file I/O limiter, and DownloadWorker facade",
+                "facade": true,
+                "exports": [
+                  "DownloadWorker",
+                  "DownloadJob",
+                  "_FILE_IO_LIMITER",
+                  "_run_file_io"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "DownloadWorker",
+                    "line": 26
+                  }
+                ]
+              }
+            ],
+            "decomposition": {
+              "diagram_title": "A43: Download Worker & Queue Lifecycle",
+              "node_reference": "A43",
+              "activities": [
+                {
+                  "id": "A431",
+                  "title": "Download Staging, Part Files & Orphan Sweep",
+                  "description": "Manage local .part staging paths, legacy part adoption, orphan cleanup, and cross-filesystem atomic moves.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/download_staging.py",
+                      "responsibility": "DownloadStagingMixin for .part path resolution, orphan sweep, and EXDEV-safe move",
+                      "exports": [
+                        "DownloadStagingMixin"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "DownloadStagingMixin",
+                          "line": 117
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A432",
+                  "title": "Download Queue Persistence & Job Control",
+                  "description": "Persist download_jobs.json, start/stop worker loop, and handle enqueue, pause, resume, delete, retry, and collection binding.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/download_queue.py",
+                      "responsibility": "DownloadQueueMixin for JSON queue persistence, worker lifecycle, and job controls",
+                      "exports": [
+                        "DownloadQueueMixin"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "DownloadQueueMixin",
+                          "line": 12
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A433",
+                  "title": "Async HTTP Range Resume Executor",
+                  "description": "Stream HTTP Range chunks to staging .part files via dedicated I/O limiter and hand off completed files to ingestion.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/download_executor.py",
+                      "responsibility": "DownloadExecutorMixin for queue draining, HTTP Range resume streaming, and ingestion handoff",
+                      "exports": [
+                        "DownloadExecutorMixin"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "DownloadExecutorMixin",
+                          "line": 14
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "arrows": [
+                {
+                  "id": "A43_AR1",
+                  "source": "EXTERNAL",
+                  "target": "A432:input",
+                  "type": "input",
+                  "label": "Download Requests & Lifecycle Commands"
+                },
+                {
+                  "id": "A43_AR2",
+                  "source": "A432:output",
+                  "target": "A433:input",
+                  "type": "input",
+                  "label": "Queued DownloadJob"
+                },
+                {
+                  "id": "A43_AR3",
+                  "source": "A431:output",
+                  "target": "A433:mechanism",
+                  "type": "mechanism",
+                  "label": "Local Staging Part Paths"
+                },
+                {
+                  "id": "A43_AR4",
+                  "source": "A431:output",
+                  "target": "A432:mechanism",
+                  "type": "mechanism",
+                  "label": "Orphan Sweep & Part Removal"
+                },
+                {
+                  "id": "A43_AR5",
+                  "source": "A433:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Ingested Work & Job Progress"
+                }
+              ]
+            }
+          },
+          {
+            "id": "A44",
+            "title": "Multi-Source Open Catalog Providers & Refresher",
+            "description": "Fetch Project Gutenberg, OpenStax, and Open Library enrichment data and refresh category catalog caches.",
+            "decomposition": {
+              "diagram_title": "A44: Multi-Source Open Catalog Providers & Refresher",
+              "node_reference": "A44",
+              "activities": [
+                {
+                  "id": "A441",
+                  "title": "Project Gutenberg Catalog Provider",
+                  "description": "Download and parse Project Gutenberg CSV catalogs into normalized remote catalog records.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/gutenberg_provider.py",
+                      "responsibility": "GutenbergProvider CSV fetch and record normalization",
+                      "exports": [
+                        "GutenbergProvider",
+                        "GutenbergFetchError",
+                        "GutenbergFetchResult",
+                        "parse_catalog_csv"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "GutenbergFetchError",
+                          "line": 57
+                        },
+                        {
+                          "name": "GutenbergFetchResult",
+                          "line": 68
+                        },
+                        {
+                          "name": "parse_catalog_csv",
+                          "line": 80
+                        },
+                        {
+                          "name": "GutenbergProvider",
+                          "line": 131
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A442",
+                  "title": "OpenStax Catalog Provider",
+                  "description": "Fetch OpenStax open textbook catalog payloads and map subjects to categories.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/openstax_provider.py",
+                      "responsibility": "OpenStaxProvider API fetch and textbook record normalization",
+                      "exports": [
+                        "OpenStaxProvider",
+                        "OpenStaxFetchError",
+                        "OpenStaxFetchResult",
+                        "parse_books_payload"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "OpenStaxFetchError",
+                          "line": 83
+                        },
+                        {
+                          "name": "OpenStaxFetchResult",
+                          "line": 94
+                        },
+                        {
+                          "name": "parse_books_payload",
+                          "line": 103
+                        },
+                        {
+                          "name": "OpenStaxProvider",
+                          "line": 153
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A443",
+                  "title": "Open Library Metadata Enrichment Bridge",
+                  "description": "Enrich remote catalog works with Open Library keys, ISBN, OCLC, LCCN, and Gutenberg IDs.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/openlibrary_bridge.py",
+                      "responsibility": "OpenLibraryBridge offline/background metadata enrichment",
+                      "exports": [
+                        "OpenLibraryBridge",
+                        "OLEnrichResult",
+                        "build_query",
+                        "extract_bridge_fields"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "OLEnrichResult",
+                          "line": 78
+                        },
+                        {
+                          "name": "build_query",
+                          "line": 104
+                        },
+                        {
+                          "name": "extract_bridge_fields",
+                          "line": 129
+                        },
+                        {
+                          "name": "OpenLibraryBridge",
+                          "line": 156
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A444",
+                  "title": "Remote Catalog Background Refresher",
+                  "description": "Coordinate non-blocking background catalog refreshes per category across providers.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/crawler/remote_catalog_refresh.py",
+                      "responsibility": "RemoteCatalogRefresher background sync coordinator",
+                      "exports": [
+                        "RemoteCatalogRefresher"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "RemoteCatalogRefresher",
+                          "line": 18
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "arrows": [
+                {
+                  "id": "A44_AR1",
+                  "source": "EXTERNAL",
+                  "target": "A444:input",
+                  "type": "input",
+                  "label": "Category Refresh Trigger"
+                },
+                {
+                  "id": "A44_AR2",
+                  "source": "A444:output",
+                  "target": "A441:control",
+                  "type": "control",
+                  "label": "Gutenberg Fetch Dispatch"
+                },
+                {
+                  "id": "A44_AR3",
+                  "source": "A444:output",
+                  "target": "A442:control",
+                  "type": "control",
+                  "label": "OpenStax Fetch Dispatch"
+                },
+                {
+                  "id": "A44_AR4",
+                  "source": "A441:output",
+                  "target": "A443:input",
+                  "type": "input",
+                  "label": "Remote Records for Enrich"
+                },
+                {
+                  "id": "A44_AR5",
+                  "source": "A442:output",
+                  "target": "A443:input",
+                  "type": "input",
+                  "label": "OpenStax Records for Enrich"
+                },
+                {
+                  "id": "A44_AR6",
+                  "source": "A443:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Enriched Catalog Payloads"
+                }
+              ]
+            }
+          }
+        ],
+        "arrows": [
+          {
+            "id": "A4_AR1",
+            "source": "EXTERNAL",
+            "target": "A41:input",
+            "type": "input",
+            "label": "Search Query & Active Mirrors"
+          },
+          {
+            "id": "A4_AR2",
+            "source": "A41:output",
+            "target": "A42:input",
+            "type": "input",
+            "label": "Candidate Mirror Links"
+          },
+          {
+            "id": "A4_AR3",
+            "source": "A42:output",
+            "target": "A43:control",
+            "type": "control",
+            "label": "Resolved Download URLs"
+          },
+          {
+            "id": "A4_AR4",
+            "source": "EXTERNAL",
+            "target": "A44:input",
+            "type": "input",
+            "label": "Category Sync Requests"
+          },
+          {
+            "id": "A4_AR5",
+            "source": "A43:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Downloaded Book File"
+          },
+          {
+            "id": "A4_AR6",
+            "source": "A44:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Persisted Remote Catalog"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A5",
+      "title": "Storage & Document Ingestion Pipeline",
+      "description": "Manage dual-copy filesystem storage, staging directories, format extraction (PDF/EPUB/MOBI/OCR), and FTS catalog ingestion.",
+      "modules": [
+        {
+          "path": "app/storage/__init__.py",
+          "responsibility": "Storage package init facade",
+          "facade": true
+        },
+        {
+          "path": "app/pipeline/__init__.py",
+          "responsibility": "Ingestion pipeline package init facade",
+          "facade": true
+        }
+      ],
+      "decomposition": {
+        "diagram_title": "A5: Storage & Document Ingestion Pipeline",
+        "node_reference": "A5",
+        "activities": [
+          {
+            "id": "A51",
+            "title": "Local Dual-Copy & Staging Storage Manager",
+            "description": "Ensure directory hierarchy, compute SHA-256/MD5 hashes, manage dual-copy raw/parsed paths, and sweep orphan staging files.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/storage/manager.py",
+                "responsibility": "StorageManager directory layout, staging paths, dual-copy storage, and orphan cleanup",
+                "exports": [
+                  "StorageManager"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "StorageManager",
+                    "line": 51
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A52",
+            "title": "Document Ingestion Pipeline Coordinator",
+            "description": "Ingest uploaded or downloaded book files, extract metadata/text, deduplicate, persist catalog entries, and trigger classification.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/pipeline/ingest.py",
+                "responsibility": "IngestionPipeline end-to-end document intake, extraction, persistence, and classification",
+                "exports": [
+                  "IngestionPipeline"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "IngestionPipeline",
+                    "line": 13
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A53",
+            "title": "PDF Text & TOC Extractor",
+            "description": "Extract text, metadata, and page counts from born-digital PDFs via PyMuPDF.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/pipeline/pdf_extractor.py",
+                "responsibility": "PDFExtractor PyMuPDF metadata and Markdown extractor",
+                "exports": [
+                  "PDFExtractor"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "PDFExtractor",
+                    "line": 6
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A54",
+            "title": "EPUB Text & TOC Extractor",
+            "description": "Extract chapters and metadata from EPUB archives.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/pipeline/epub_extractor.py",
+                "responsibility": "EPUBExtractor HTML chapter and metadata extractor",
+                "exports": [
+                  "EPUBExtractor"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "EPUBExtractor",
+                    "line": 6
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A55",
+            "title": "MOBI/AZW3 Text & TOC Extractor",
+            "description": "Unpack and extract text/metadata from MOBI and AZW3 e-book containers.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/pipeline/mobi_extractor.py",
+                "responsibility": "MobiExtractor MOBI/AZW3 unpacker and text extractor",
+                "exports": [
+                  "MobiExtractor"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "MobiExtractor",
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "A56",
+            "title": "Tesseract OCR Fallback Worker",
+            "description": "Render scanned PDF pages and extract text via Tesseract OCR when native text is absent.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/pipeline/ocr_worker.py",
+                "responsibility": "OCRWorker scanned-PDF Tesseract text extraction",
+                "exports": [
+                  "OCRWorker"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "OCRWorker",
+                    "line": 6
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "arrows": [
+          {
+            "id": "A5_AR1",
+            "source": "EXTERNAL",
+            "target": "A52:input",
+            "type": "input",
+            "label": "Raw Uploaded/Downloaded Book File"
+          },
+          {
+            "id": "A5_AR2",
+            "source": "A51:output",
+            "target": "A52:mechanism",
+            "type": "mechanism",
+            "label": "Dual-Copy Storage Paths & Hashes"
+          },
+          {
+            "id": "A5_AR3",
+            "source": "A52:output",
+            "target": "A53:input",
+            "type": "input",
+            "label": "PDF Document"
+          },
+          {
+            "id": "A5_AR4",
+            "source": "A52:output",
+            "target": "A54:input",
+            "type": "input",
+            "label": "EPUB Document"
+          },
+          {
+            "id": "A5_AR5",
+            "source": "A52:output",
+            "target": "A55:input",
+            "type": "input",
+            "label": "MOBI/AZW3 Document"
+          },
+          {
+            "id": "A5_AR6",
+            "source": "A53:output",
+            "target": "A56:input",
+            "type": "input",
+            "label": "Scanned PDF Fallback"
+          },
+          {
+            "id": "A5_AR7",
+            "source": "A56:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "OCR Extracted Markdown"
+          },
+          {
+            "id": "A5_AR8",
+            "source": "A54:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "EPUB Extracted Markdown"
+          },
+          {
+            "id": "A5_AR9",
+            "source": "A55:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "MOBI Extracted Markdown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A6",
+      "title": "Frontend Web UI & Embedded Reader",
+      "description": "Provide browser search SPA, queue monitor, settings, collections, bookstall browsing, and PDF/EPUB reader.",
+      "decomposition": {
+        "diagram_title": "A6: Frontend Web UI & Embedded Reader",
+        "node_reference": "A6",
+        "activities": [
+          {
+            "id": "A61",
+            "title": "Main Search, Queue, Settings & Bookstall SPA",
+            "description": "Coordinate SPA globals, modal toggles, escape helpers, and DOM listener bootstrap across frontend feature leaves.",
+            "modules": [
+              {
+                "path": "app/static/js/app.js",
+                "responsibility": "SPA facade: BASE_PATH, shared state, modal manager, escape helpers, and DOMContentLoaded listener wiring",
+                "facade": true,
+                "exports": [
+                  "getBasePath",
+                  "BASE_PATH",
+                  "closeAllModals",
+                  "toggleModal",
+                  "escapeHtmlText",
+                  "escapeJsArg",
+                  "initEventListeners"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "getBasePath",
+                    "line": 3
+                  },
+                  {
+                    "name": "BASE_PATH",
+                    "line": 17
+                  },
+                  {
+                    "name": "closeAllModals",
+                    "line": 32
+                  },
+                  {
+                    "name": "toggleModal",
+                    "line": 41
+                  },
+                  {
+                    "name": "escapeHtmlText",
+                    "line": 206
+                  }
+                ]
+              }
+            ],
+            "decomposition": {
+              "diagram_title": "A61: Main Search, Queue, Settings & Bookstall SPA",
+              "node_reference": "A61",
+              "activities": [
+                {
+                  "id": "A611",
+                  "title": "Progressive Search, Card Rendering & Detail Preview",
+                  "description": "Run concurrent local/remote progressive search, sort/filter results, diff live cards, and show detail previews.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/static/js/app/search.js",
+                      "responsibility": "Progressive search orchestrator, local/live card renderers, selection bar, detail preview, and card dropdowns",
+                      "exports": [
+                        "handleSearch",
+                        "applySortAndRender",
+                        "openDetail",
+                        "previewLiveDetail",
+                        "viewPureText"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "handleSearch",
+                          "line": 15
+                        },
+                        {
+                          "name": "applySortAndRender",
+                          "line": 254
+                        },
+                        {
+                          "name": "openDetail",
+                          "line": 638
+                        },
+                        {
+                          "name": "previewLiveDetail",
+                          "line": 674
+                        },
+                        {
+                          "name": "viewPureText",
+                          "line": 707
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A612",
+                  "title": "Download Queue Monitor, Drag/Resize & Job Actions",
+                  "description": "Trigger single/batch downloads, poll queue state, control jobs, bind queue collections, and manage draggable queue modal.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/static/js/app/queue.js",
+                      "responsibility": "Download triggers, queue polling/rendering, job lifecycle actions, drag/resize, and queue collection assignment",
+                      "exports": [
+                        "triggerSingleDownload",
+                        "triggerBatchDownload",
+                        "refreshQueueModal",
+                        "startQueuePolling",
+                        "openQueueCollection"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "triggerSingleDownload",
+                          "line": 136
+                        },
+                        {
+                          "name": "triggerBatchDownload",
+                          "line": 180
+                        },
+                        {
+                          "name": "refreshQueueModal",
+                          "line": 233
+                        },
+                        {
+                          "name": "startQueuePolling",
+                          "line": 394
+                        },
+                        {
+                          "name": "openQueueCollection",
+                          "line": 564
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A613",
+                  "title": "Mirror Settings, Extension Bridge, BR Notice & Local Sync",
+                  "description": "Manage custom Libgen mirrors and pre-flight validation, Chrome extension bridge, BR notices, and local File System sync.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/static/js/app/settings_mirrors.js",
+                      "responsibility": "Extension bridge, settings modal, mirror CRUD/validation, BR notice modal, and local disk directory sync",
+                      "exports": [
+                        "initSettingsModal",
+                        "loadLibgenMirrorsSettings",
+                        "renderLibgenMirrorsList",
+                        "loadDispatchedIssuesNotice",
+                        "autoSyncBookToLocalDisk"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "initSettingsModal",
+                          "line": 115
+                        },
+                        {
+                          "name": "loadLibgenMirrorsSettings",
+                          "line": 136
+                        },
+                        {
+                          "name": "renderLibgenMirrorsList",
+                          "line": 152
+                        },
+                        {
+                          "name": "loadDispatchedIssuesNotice",
+                          "line": 508
+                        },
+                        {
+                          "name": "autoSyncBookToLocalDisk",
+                          "line": 599
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A614",
+                  "title": "Personal Collections, Portable Bookmarks & Quick Popover",
+                  "description": "Manage personal collections, Chrome bookmark tree views, Netscape HTML/JSON import/export, and quick collection modal.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/static/js/app/collections.js",
+                      "responsibility": "Collections modal, Netscape HTML/JSON bookmark portability, and quick collection popover",
+                      "exports": [
+                        "openCollectionsModal",
+                        "loadCollectionsList",
+                        "exportCollectionsAsNetscapeHtml",
+                        "handleImportBookmarkFile",
+                        "openQuickCollection"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "openCollectionsModal",
+                          "line": 55
+                        },
+                        {
+                          "name": "loadCollectionsList",
+                          "line": 66
+                        },
+                        {
+                          "name": "exportCollectionsAsNetscapeHtml",
+                          "line": 431
+                        },
+                        {
+                          "name": "handleImportBookmarkFile",
+                          "line": 541
+                        },
+                        {
+                          "name": "openQuickCollection",
+                          "line": 660
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A615",
+                  "title": "Online Bookstall Tree, Shelf Works & Pagination",
+                  "description": "Render Dewey category tree, load paginated shelf works with AbortController race guard, and update tree badges.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/static/js/app/bookstall.js",
+                      "responsibility": "Bookstall modal, category tree rendering, race-safe shelf loader, pagination, and shelf dropdowns",
+                      "exports": [
+                        "openBookstallModal",
+                        "loadCategoryTree",
+                        "loadShelfWorks",
+                        "renderShelfPagination",
+                        "changeShelfPage"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "openBookstallModal",
+                          "line": 20
+                        },
+                        {
+                          "name": "loadCategoryTree",
+                          "line": 36
+                        },
+                        {
+                          "name": "loadShelfWorks",
+                          "line": 103
+                        },
+                        {
+                          "name": "renderShelfPagination",
+                          "line": 220
+                        },
+                        {
+                          "name": "changeShelfPage",
+                          "line": 232
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "arrows": [
+                {
+                  "id": "A61_AR1",
+                  "source": "EXTERNAL",
+                  "target": "A611:input",
+                  "type": "input",
+                  "label": "User Search & Filter Events"
+                },
+                {
+                  "id": "A61_AR2",
+                  "source": "A611:output",
+                  "target": "A612:input",
+                  "type": "input",
+                  "label": "Selected MD5 Download Requests"
+                },
+                {
+                  "id": "A61_AR3",
+                  "source": "A613:output",
+                  "target": "A611:control",
+                  "type": "control",
+                  "label": "Mirror & Extension Status"
+                },
+                {
+                  "id": "A61_AR4",
+                  "source": "A612:output",
+                  "target": "A614:input",
+                  "type": "input",
+                  "label": "Completed Works & Queue Collections"
+                },
+                {
+                  "id": "A61_AR5",
+                  "source": "A615:output",
+                  "target": "A612:input",
+                  "type": "input",
+                  "label": "Bookstall Shelf Download Requests"
+                },
+                {
+                  "id": "A61_AR6",
+                  "source": "A614:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Updated Bookmarks & Exports"
+                }
+              ]
+            }
+          },
+          {
+            "id": "A62",
+            "title": "Embedded PDF/EPUB Reader",
+            "description": "Bootstrap reader state and coordinate PDF.js / EPUB.js rendering with auto-hiding controls and progress sync.",
+            "modules": [
+              {
+                "path": "app/static/js/reader.js",
+                "responsibility": "Reader facade: BASE_PATH, shared state, work_id guard, PDF.js worker config, and DOMContentLoaded bootstrap",
+                "facade": true,
+                "exports": [
+                  "getBasePath",
+                  "BASE_PATH"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "getBasePath",
+                    "line": 3
+                  },
+                  {
+                    "name": "BASE_PATH",
+                    "line": 16
+                  }
+                ]
+              }
+            ],
+            "decomposition": {
+              "diagram_title": "A62: Embedded PDF/EPUB Reader",
+              "node_reference": "A62",
+              "activities": [
+                {
+                  "id": "A621",
+                  "title": "PDF.js & EPUB.js Rendering Engines & Progress Sync",
+                  "description": "Load book metadata, initialize PDF.js / EPUB.js engines, render single/spread pages, and sync reading progress.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/static/js/reader/engines.js",
+                      "responsibility": "Metadata loader, PDF/EPUB rendering engines, pagination, and backend progress sync",
+                      "exports": [
+                        "loadBookMetadata",
+                        "initPdfReader",
+                        "renderPdfPage",
+                        "initEpubReader",
+                        "prevPage",
+                        "nextPage",
+                        "syncProgress"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "loadBookMetadata",
+                          "line": 3
+                        },
+                        {
+                          "name": "initPdfReader",
+                          "line": 48
+                        },
+                        {
+                          "name": "renderPdfPage",
+                          "line": 97
+                        },
+                        {
+                          "name": "initEpubReader",
+                          "line": 182
+                        },
+                        {
+                          "name": "prevPage",
+                          "line": 353
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "A622",
+                  "title": "Reader UI Controls, Hotkeys, Slider & Pan/Drag",
+                  "description": "Manage auto-hide UI bars, keyboard/wheel/touch navigation, zoom/spread toggles, TOC drawer, and pan-and-drag.",
+                  "decomposition": null,
+                  "modules": [
+                    {
+                      "path": "app/static/js/reader/controls.js",
+                      "responsibility": "Auto-hide UI timer, reader toolbar/hotkey controls, and canvas pan-and-drag handler",
+                      "exports": [
+                        "showUI",
+                        "hideUI",
+                        "toggleUI",
+                        "initControls",
+                        "initPanAndDrag"
+                      ],
+                      "key_symbols": [
+                        {
+                          "name": "showUI",
+                          "line": 6
+                        },
+                        {
+                          "name": "hideUI",
+                          "line": 30
+                        },
+                        {
+                          "name": "toggleUI",
+                          "line": 48
+                        },
+                        {
+                          "name": "initControls",
+                          "line": 56
+                        },
+                        {
+                          "name": "initPanAndDrag",
+                          "line": 411
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "arrows": [
+                {
+                  "id": "A62_AR1",
+                  "source": "EXTERNAL",
+                  "target": "A621:input",
+                  "type": "input",
+                  "label": "Work ID & Raw Stream"
+                },
+                {
+                  "id": "A62_AR2",
+                  "source": "A622:output",
+                  "target": "A621:control",
+                  "type": "control",
+                  "label": "Page, Zoom & Spread Commands"
+                },
+                {
+                  "id": "A62_AR3",
+                  "source": "A621:output",
+                  "target": "EXTERNAL",
+                  "type": "output",
+                  "label": "Rendered Pages & Reading Progress"
+                }
+              ]
+            }
+          },
+          {
+            "id": "A63",
+            "title": "Custom Accessible Modal Dialog Widget",
+            "description": "Provide non-blocking custom alert, confirm, and prompt modals anchored near trigger elements.",
+            "decomposition": null,
+            "modules": [
+              {
+                "path": "app/static/js/modal-dialog.js",
+                "responsibility": "Custom positioned alert/confirm/prompt dialog engine",
+                "exports": [
+                  "showCustomAlert",
+                  "showCustomConfirm",
+                  "showCustomPrompt"
+                ],
+                "key_symbols": [
+                  {
+                    "name": "showCustomAlert",
+                    "line": 288
+                  },
+                  {
+                    "name": "showCustomConfirm",
+                    "line": 249
+                  },
+                  {
+                    "name": "showCustomPrompt",
+                    "line": 200
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "arrows": [
+          {
+            "id": "A6_AR1",
+            "source": "EXTERNAL",
+            "target": "A61:input",
+            "type": "input",
+            "label": "Browser SPA Events & API JSON"
+          },
+          {
+            "id": "A6_AR2",
+            "source": "A63:output",
+            "target": "A61:mechanism",
+            "type": "mechanism",
+            "label": "Custom Modal Dialogs"
+          },
+          {
+            "id": "A6_AR3",
+            "source": "A63:output",
+            "target": "A62:mechanism",
+            "type": "mechanism",
+            "label": "Reader Alert Dialogs"
+          },
+          {
+            "id": "A6_AR4",
+            "source": "A61:output",
+            "target": "A62:input",
+            "type": "input",
+            "label": "Open Reader Navigation"
+          },
+          {
+            "id": "A6_AR5",
+            "source": "A62:output",
+            "target": "EXTERNAL",
+            "type": "output",
+            "label": "Reading Progress Sync"
+          }
+        ]
+      }
+    }
+  ],
+  "arrows": [
+    {
+      "id": "AR1",
+      "source": "EXTERNAL",
+      "target": "A1:input",
+      "type": "input",
+      "label": "HTTP Requests & Lifespan Events"
+    },
+    {
+      "id": "AR2",
+      "source": "A1:output",
+      "target": "A2:input",
+      "type": "input",
+      "label": "Catalog & FTS Persistence Calls"
+    },
+    {
+      "id": "AR3",
+      "source": "A1:output",
+      "target": "A4:input",
+      "type": "input",
+      "label": "Live Search, Refresh & Download Commands"
+    },
+    {
+      "id": "AR4",
+      "source": "A4:output",
+      "target": "A5:input",
+      "type": "input",
+      "label": "Downloaded Book Files"
+    },
+    {
+      "id": "AR5",
+      "source": "A5:output",
+      "target": "A3:input",
+      "type": "input",
+      "label": "Ingested Work Metadata & Text"
+    },
+    {
+      "id": "AR6",
+      "source": "A3:output",
+      "target": "A2:control",
+      "type": "control",
+      "label": "Assigned Leaf Categories"
+    },
+    {
+      "id": "AR7",
+      "source": "A2:output",
+      "target": "A1:control",
+      "type": "control",
+      "label": "Catalog Records & Mirror Config"
+    },
+    {
+      "id": "AR8",
+      "source": "A1:output",
+      "target": "A6:input",
+      "type": "input",
+      "label": "HTML Static Assets & REST JSON"
+    },
+    {
+      "id": "AR9",
+      "source": "A6:output",
+      "target": "A1:input",
+      "type": "input",
+      "label": "Browser UI API Requests"
+    },
+    {
+      "id": "AR10",
+      "source": "A6:output",
+      "target": "EXTERNAL",
+      "type": "output",
+      "label": "Rendered Search UI & Reader View"
+    }
+  ]
+}

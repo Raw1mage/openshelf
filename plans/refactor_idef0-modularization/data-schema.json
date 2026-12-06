@@ -1,0 +1,27 @@
+{
+  "schemas": [
+    {
+      "name": "module_contract",
+      "kind": "config",
+      "fields": [
+        {"name": "version", "type": "string", "notes": "Contract schema version ('1')"},
+        {"name": "source_roots", "type": "string[]", "notes": "Repo-relative source roots ['app']"},
+        {"name": "source_extensions", "type": "string[]", "notes": "Tracked file extensions ['.py', '.js']"},
+        {"name": "leaf_target_lines", "type": "integer", "notes": "Soft leaf ceiling (800 LOC)"},
+        {"name": "max_lines", "type": "integer", "notes": "Hard leaf ceiling (1000 LOC)"},
+        {"name": "facade_max_lines", "type": "integer", "notes": "Hard parent facade ceiling (500 LOC)"}
+      ]
+    },
+    {
+      "name": "idef0_module_entry",
+      "kind": "json",
+      "fields": [
+        {"name": "path", "type": "string", "notes": "Repo-relative path under app/"},
+        {"name": "responsibility", "type": "string", "notes": "Single-purpose cohesive responsibility"},
+        {"name": "facade", "type": "boolean", "notes": "True for parent coordinator facades"},
+        {"name": "exports", "type": "string[]", "notes": "Public symbols preserved by module"},
+        {"name": "key_symbols", "type": "object[]", "notes": "Verified {name, line} anchors"}
+      ]
+    }
+  ]
+}

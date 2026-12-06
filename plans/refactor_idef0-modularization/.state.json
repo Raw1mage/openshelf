@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "state": "verified",
+  "profile": [],
+  "history": [
+    {
+      "from": null,
+      "to": "proposed",
+      "at": "2026-12-06T14:13:27.537Z",
+      "by": "pkcs12",
+      "mode": "new",
+      "reason": "initial spec created via plan-init.ts"
+    },
+    {
+      "at": "2026-12-06T14:20:49.289Z",
+      "by": "pkcs12",
+      "mode": "sync",
+      "reason": "post-task sync, clean",
+      "result": "clean",
+      "commit": "45bb5de39c778704ef5f25e667342ecbba546189"
+    },
+    {
+      "from": "proposed",
+      "to": "designed",
+      "at": "2026-12-06T14:21:00.267Z",
+      "by": "pkcs12",
+      "mode": "promote",
+      "reason": "IDEF0 Mode B decomposition designed"
+    },
+    {
+      "from": "designed",
+      "to": "planned",
+      "at": "2026-12-06T14:21:00.468Z",
+      "by": "pkcs12",
+      "mode": "promote",
+      "reason": "Implementation plan and test vectors defined"
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-06T14:21:00.689Z",
+      "by": "pkcs12",
+      "mode": "promote",
+      "reason": "Monoliths decomposed into facades and leaves"
+    },
+    {
+      "at": "2026-12-06T14:23:23.588Z",
+      "by": "pkcs12",
+      "mode": "sync",
+      "reason": "post-task sync, clean",
+      "result": "clean",
+      "commit": "45bb5de39c778704ef5f25e667342ecbba546189"
+    },
+    {
+      "at": "2026-12-06T14:24:04.172Z",
+      "by": "pkcs12",
+      "mode": "sync",
+      "reason": "post-task sync, clean",
+      "result": "clean",
+      "commit": "45bb5de39c778704ef5f25e667342ecbba546189"
+    },
+    {
+      "from": "implementing",
+      "to": "verified",
+      "at": "2026-12-06T14:24:17.937Z",
+      "by": "pkcs12",
+      "mode": "promote",
+      "reason": "All IDEF0 modularization checks, runtime smoke, full pytest, and delta ledger verified"
+    }
+  ],
+  "tasks_contract": {
+    "version": "1"
+  },
+  "outcome_contract": {
+    "version": "1"
+  },
+  "module_contract": {
+    "version": "1",
+    "source_roots": [
+      "app"
+    ],
+    "source_extensions": [
+      ".py",
+      ".js"
+    ],
+    "leaf_target_lines": 800,
+    "max_lines": 1000,
+    "facade_max_lines": 500
+  }
+}

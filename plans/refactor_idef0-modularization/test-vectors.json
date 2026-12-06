@@ -1,0 +1,26 @@
+[
+  {
+    "id": "TV-1",
+    "description": "CatalogDAO facade preserves all work, collection, category, classification, and mirror settings methods and re-exports",
+    "input": {"import": "from app.db.dao import CatalogDAO, DEFAULT_LIBGEN_MIRRORS, KNOWN_DEAD_MIRROR_HOSTS, is_known_dead_mirror"},
+    "expected": {"dao_loc_le": 300, "all_leaf_loc_le": 800, "methods_callable": true}
+  },
+  {
+    "id": "TV-2",
+    "description": "DownloadWorker facade preserves DownloadJob, _FILE_IO_LIMITER, _run_file_io, staging, queue, and executor lifecycle",
+    "input": {"import": "from app.crawler.download_worker import DownloadWorker, DownloadJob, _FILE_IO_LIMITER, _run_file_io"},
+    "expected": {"facade_loc_le": 300, "all_leaf_loc_le": 800, "logger_name": "app.crawler.download_worker"}
+  },
+  {
+    "id": "TV-3",
+    "description": "Frontend index.html and reader.html load all JS facade and leaf scripts with HTTP 200 and intact global handlers",
+    "input": {"routes": ["/", "/openshelf/", "/libgen/", "/reader", "/openshelf/reader"]},
+    "expected": {"app_js_le": 300, "reader_js_le": 300, "node_check": "ok", "pytest_pass_gte": 509}
+  },
+  {
+    "id": "TV-4",
+    "description": "IDEF0 module contract gate passes with 0 blockers and 0 CODE_MAP_DRIFT",
+    "input": {"command": "plan-validate.ts plans/refactor_idef0-modularization --placeholders block"},
+    "expected": {"module_contract_ran": true, "blockers": 0, "code_map_drift": 0}
+  }
+]

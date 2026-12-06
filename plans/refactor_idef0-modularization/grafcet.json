@@ -1,0 +1,74 @@
+[
+  {
+    "StepNumber": 0,
+    "ModuleRef": "A0",
+    "StepType": "initial",
+    "StepAction": "Inventory all app/ Python & JS files and extract symbol:Lstart-Lend ranges for >400 LOC monoliths",
+    "LinkInputType": [],
+    "LinkInputNumber": [],
+    "LinkOutputNumber": [1],
+    "LinkOutputType": "track",
+    "Condition": ["CLI AST/regex inventory complete and baseline pytest green"],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 1,
+    "ModuleRef": "A0",
+    "StepType": "normal",
+    "StepAction": "Author IDEF0 hierarchical decomposition (idef0.json) with 1:1 module_contract mapping before code extraction",
+    "LinkInputType": ["track"],
+    "LinkInputNumber": [0],
+    "LinkOutputNumber": [2],
+    "LinkOutputType": "track",
+    "Condition": ["specbase_diagram_validate passes for idef0.json and grafcet.json"],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 2,
+    "ModuleRef": "A22",
+    "StepType": "normal",
+    "StepAction": "Extract CatalogDAO (1310 LOC) into thin facade app/db/dao.py and 4 cohesive leaves (dao_works, dao_collections, dao_categories, dao_settings)",
+    "LinkInputType": ["track"],
+    "LinkInputNumber": [1],
+    "LinkOutputNumber": [3],
+    "LinkOutputType": "track",
+    "Condition": ["dao.py <= 300 LOC and all 4 leaves <= 800 LOC"],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 3,
+    "ModuleRef": "A43",
+    "StepType": "normal",
+    "StepAction": "Extract DownloadWorker (1097 LOC) into thin facade app/crawler/download_worker.py and 3 leaves (download_staging, download_queue, download_executor)",
+    "LinkInputType": ["track"],
+    "LinkInputNumber": [2],
+    "LinkOutputNumber": [4],
+    "LinkOutputType": "track",
+    "Condition": ["download_worker.py <= 300 LOC and all 3 leaves <= 800 LOC"],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 4,
+    "ModuleRef": "A61",
+    "StepType": "normal",
+    "StepAction": "Extract app.js (3336 LOC) and reader.js (899 LOC) into thin facades plus dedicated JS leaves and update HTML script tags",
+    "LinkInputType": ["track"],
+    "LinkInputNumber": [3],
+    "LinkOutputNumber": [5],
+    "LinkOutputType": "track",
+    "Condition": ["app.js <= 300 LOC, reader.js <= 300 LOC, all JS leaves <= 800 LOC, node --check green"],
+    "SubGrafcet": []
+  },
+  {
+    "StepNumber": 5,
+    "ModuleRef": "A0",
+    "StepType": "normal",
+    "StepAction": "Update verified key_symbols anchors, run plan-sync / plan-validate / plan_check, runtime instantiation smoke, full pytest, and upload delta metrics",
+    "LinkInputType": ["track"],
+    "LinkInputNumber": [4],
+    "LinkOutputNumber": [],
+    "LinkOutputType": "track",
+    "Condition": [],
+    "SubGrafcet": []
+  }
+]

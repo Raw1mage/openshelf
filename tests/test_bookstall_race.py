@@ -3,7 +3,7 @@ import subprocess
 from pathlib import Path
 
 
-APP_JS = Path(__file__).parents[1] / "app" / "static" / "js" / "app.js"
+APP_HTML = Path(__file__).parents[1] / "app" / "static" / "index.html"
 
 
 def test_late_shelf_responses_cannot_overwrite_current_view():
@@ -13,8 +13,14 @@ def test_late_shelf_responses_cannot_overwrite_current_view():
     script = r'''
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
-const source = fs.readFileSync(process.argv[1], "utf8");
+const staticDir = path.dirname(process.argv[1]);
+const html = fs.readFileSync(process.argv[1], "utf8");
+const spaScripts = [...html.matchAll(/<script\s+src="(static\/js\/app[^"?]*\.js)(?:\?[^"]*)?"/g)]
+  .map(m => path.join(staticDir, m[1].replace(/^static\//, "")));
+assert.ok(spaScripts.length >= 2, "index.html must load SPA facade and leaf scripts");
+const sources = spaScripts.map(p => ({ p, code: fs.readFileSync(p, "utf8") }));
 
 function createHarness() {
   const elements = new Map();
@@ -52,7 +58,9 @@ function createHarness() {
     },
   };
   vm.createContext(context);
-  vm.runInContext(source, context);
+  for (const s of sources) {
+    vm.runInContext(s.code, context, {filename: s.p});
+  }
   return { context, elements, badges, requests };
 }
 
@@ -179,8 +187,8 @@ Promise.all([categorySwitchRace(), failedCloudBadgeSemantics(), persistentTotalA
 '''
 
     result = subprocess.run(
-        [node, "-e", script, str(APP_JS)],
-        cwd=APP_JS.parents[3],
+        [node, "-e", script, str(APP_HTML)],
+        cwd=APP_HTML.parents[3],
         capture_output=True,
         text=True,
         check=False,

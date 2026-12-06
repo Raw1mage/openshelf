@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <title>閱讀器 — CMS圖書館</title>
   <script>
-    // 動態依據當前 URL 設定 base 標籤，確保 /libgen/reader 與 /reader 皆能精確載入靜態資源
+    // Preserve the deployment prefix for assets and relative navigation.
     const baseEl = document.createElement('base');
-    baseEl.href = window.location.pathname.startsWith('/libgen') ? '/libgen/' : '/';
+    const prefix = window.location.pathname.match(/^\/(openshelf|libgen)(?:\/|$)/);
+    baseEl.href = prefix ? `/${prefix[1]}/` : '/';
     document.head.appendChild(baseEl);
   </script>
   <link rel="stylesheet" href="static/css/style.css?v=20260820_v10">
@@ -318,6 +319,8 @@
   </div>
 
   <script src="static/js/modal-dialog.js"></script>
-  <script src="static/js/reader.js?v=20260820_v12"></script>
+  <script src="static/js/reader.js?v=20261206_v13"></script>
+  <script src="static/js/reader/engines.js?v=20261206_v13"></script>
+  <script src="static/js/reader/controls.js?v=20261206_v13"></script>
 </body>
 </html>

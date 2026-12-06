@@ -1,0 +1,34 @@
+[
+  {
+    "title": "CatalogDAO Facade Composition Sequence",
+    "participants": ["Caller", "CatalogDAO (dao.py)", "CatalogWorksMixin (dao_works.py)", "CatalogSettingsMixin (dao_settings.py)", "DatabaseEngine (engine.py)"],
+    "messages": [
+      {"from": "Caller", "to": "CatalogDAO (dao.py)", "label": "CatalogDAO(engine, bootstrap=True)"},
+      {"from": "CatalogDAO (dao.py)", "to": "CatalogSettingsMixin (dao_settings.py)", "label": "apply_column_migrations() & seed_categories_if_needed()"},
+      {"from": "CatalogSettingsMixin (dao_settings.py)", "to": "DatabaseEngine (engine.py)", "label": "PRAGMA table_info / ALTER / INSERT OR IGNORE"},
+      {"from": "Caller", "to": "CatalogDAO (dao.py)", "label": "create_work() / get_work_detail()"},
+      {"from": "CatalogDAO (dao.py)", "to": "CatalogWorksMixin (dao_works.py)", "label": "MRO dispatch on self.engine"}
+    ]
+  },
+  {
+    "title": "DownloadWorker Lifecycle & Staging Sequence",
+    "participants": ["APIRoute (crawler_routes.py)", "DownloadWorker (download_worker.py)", "DownloadQueueMixin (download_queue.py)", "DownloadExecutorMixin (download_executor.py)", "DownloadStagingMixin (download_staging.py)"],
+    "messages": [
+      {"from": "APIRoute (crawler_routes.py)", "to": "DownloadWorker (download_worker.py)", "label": "enqueue_many(items, collection_ids)"},
+      {"from": "DownloadWorker (download_worker.py)", "to": "DownloadQueueMixin (download_queue.py)", "label": "persist download_jobs.json & queue.put"},
+      {"from": "DownloadExecutorMixin (download_executor.py)", "to": "DownloadStagingMixin (download_staging.py)", "label": "_get_part_path(job) on local ext4"},
+      {"from": "DownloadExecutorMixin (download_executor.py)", "to": "DownloadStagingMixin (download_staging.py)", "label": "_move_across_filesystems(part_path, final_path)"},
+      {"from": "DownloadExecutorMixin (download_executor.py)", "to": "DownloadQueueMixin (download_queue.py)", "label": "_apply_collections(job) & _save_jobs_to_disk()"}
+    ]
+  },
+  {
+    "title": "Frontend SPA Script Loading & Initialization Sequence",
+    "participants": ["Browser (index.html)", "modal-dialog.js", "app.js (Facade)", "app/*.js (Leaves)"],
+    "messages": [
+      {"from": "Browser (index.html)", "to": "modal-dialog.js", "label": "load showCustomAlert/Confirm/Prompt"},
+      {"from": "Browser (index.html)", "to": "app.js (Facade)", "label": "initialize BASE_PATH, shared state, modal/escape helpers"},
+      {"from": "Browser (index.html)", "to": "app/*.js (Leaves)", "label": "register search, queue, settings_mirrors, collections, bookstall globals"},
+      {"from": "Browser (index.html)", "to": "app.js (Facade)", "label": "DOMContentLoaded -> initEventListeners() & startQueuePolling()"}
+    ]
+  }
+]

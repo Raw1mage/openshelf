@@ -6,7 +6,8 @@
   <title>CMS圖書館</title>
   <script>
     const baseEl = document.createElement('base');
-    baseEl.href = window.location.pathname.startsWith('/libgen') ? '/libgen/' : '/';
+    const prefix = window.location.pathname.match(/^\/(openshelf|libgen)(?:\/|$)/);
+    baseEl.href = prefix ? `/${prefix[1]}/` : '/';
     document.head.appendChild(baseEl);
   </script>
   <link rel="stylesheet" href="static/css/style.css?v=20260820_v12">
@@ -387,6 +388,11 @@
   </footer>
 
   <script src="static/js/modal-dialog.js"></script>
-  <script src="static/js/app.js?v=20260823_v13"></script>
+  <script src="static/js/app.js?v=20261206_v14"></script>
+  <script src="static/js/app/search.js?v=20261206_v14"></script>
+  <script src="static/js/app/queue.js?v=20261206_v14"></script>
+  <script src="static/js/app/settings_mirrors.js?v=20261206_v14"></script>
+  <script src="static/js/app/collections.js?v=20261206_v14"></script>
+  <script src="static/js/app/bookstall.js?v=20261206_v14"></script>
 </body>
 </html>
